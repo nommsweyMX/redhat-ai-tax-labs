@@ -579,6 +579,8 @@ def g_growth() -> str:
     panels = [('deck_kb', 'Deck size, KB'), ('slides', 'Slides'), ('labs', 'Labs'),
               ('es_keys', 'Spanish strings'), ('svgs', 'Inline SVG graphics'), ('console_sections', 'Presenter-console sections')]
     H = [c for c in history() if c.get('first_parent', True)]
+    if not H:
+        return '<svg viewBox="0 0 640 400" role="img" aria-label="No commit history data available."><text x="320" y="200" text-anchor="middle" font-size="12" fill="var(--ink-3)">no history data: run bin/mine-history.py</text></svg>'
     out = ['<svg viewBox="0 0 640 400" role="img" aria-label="Six small charts of growth from 26 August to 17 September 2026, each with its own scale: deck size 84 to 718 KB, slides 9 to 18, labs 6 to 8, Spanish strings 0 to 575, inline SVG graphics 1 to 19, presenter-console sections 0 to 26.">']
     out.append('<defs><clipPath id="gclip"><rect x="0" y="0" width="640" height="400"/></clipPath></defs>')
     for i, (key, title) in enumerate(panels):
@@ -941,6 +943,249 @@ def g_afternoon() -> str:
     return '\n'.join(out)
 
 
+# --------------------------------------------------------------------------- weather talk graphics (data-driven)
+
+def _rows(key: str, fallback: list) -> list:
+    rows = DATA.get(key) or fallback
+    return rows
+
+
+def g_wxchain() -> str:
+    """Observation to warning: the forecasting chain, each stage on a rung of the ladder."""
+    rows = _rows('wxchain', [
+        {'stage': 'Observe', 'what': 'satellites, radiosondes, surface stations, aircraft, radar, buoys', 'who_or_what': 'instruments, agencies', 'rung': 'data'},
+        {'stage': 'Assimilate', 'what': 'blend observations with the last forecast into one best state', 'who_or_what': 'data assimilation system', 'rung': 'data'},
+        {'stage': 'Analysis', 'what': 'the gridded picture of the atmosphere right now', 'who_or_what': 'the initial condition', 'rung': 'data'},
+        {'stage': 'Forecast model', 'what': 'physics equations stepped forward, or a learned model', 'who_or_what': 'NWP on a supercomputer, or AI', 'rung': 'information'},
+        {'stage': 'Fields and scores', 'what': 'temperature, wind, rain at every grid point and lead time', 'who_or_what': 'scored against what happened', 'rung': 'information'},
+        {'stage': 'Guidance', 'what': 'climatology, warning criteria, local knowledge', 'who_or_what': 'the forecast office', 'rung': 'knowledge'},
+        {'stage': 'Warning', 'what': 'a forecaster issues it; an emergency manager acts', 'who_or_what': 'people', 'rung': 'judgement'},
+    ])[:7]
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="The forecasting chain from observations through data assimilation, the analysis, the forecast model, scored fields and guidance to a warning a person issues; each stage sits on a rung of the data-to-judgement ladder.">',
+           '<defs><marker id="wxl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/></marker></defs>']
+    bw, bh, gap = 144, 150, 12
+    pos = []
+    for i in range(len(rows)):
+        if i < 4:
+            pos.append((14 + i * (bw + gap), 14))
+        else:
+            pos.append((14 + (6 - i) * (bw + gap), 214))
+    for i, r in enumerate(rows):
+        x, y = pos[i]
+        c = _rung_colour(r['rung'])
+        out.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>')
+        out.append(f'<path d="M{x + 10} {y} H{x + bw - 10} A10 10 0 0 1 {x + bw} {y + 10} V{y + 6} H{x} V{y + 10} A10 10 0 0 1 {x + 10} {y} Z" fill="{c}"/>')
+        out.append(f'<circle cx="{x + 16}" cy="{y + 24}" r="9" fill="{c}"/><text x="{x + 16}" y="{y + 27.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">{i + 1}</text>')
+        out.append(f'<text x="{x + 31}" y="{y + 28}" font-size="11.5" font-weight="800" fill="var(--ink)">{E(r["stage"])}</text>')
+        out.append(_lines(x + 12, y + 50, _wrap(r['what'], 24)[:4], 9.6, 'var(--ink-2)', 12.5))
+        out.append(_lines(x + 12, y + 112, _wrap(r['who_or_what'], 26)[:2], 9, 'var(--ink-3)', 11.5))
+        out.append(f'<text x="{x + bw - 10}" y="{y + bh - 8}" text-anchor="end" font-size="8" font-weight="700" letter-spacing=".8" fill="{c}">{E(r["rung"].upper())}</text>')
+        if i + 1 < len(rows):
+            nx, ny = pos[i + 1]
+            if ny == y:
+                x1, x2 = (x + bw, nx - 2) if nx > x else (x, nx + bw + 2)
+                out.append(f'<line x1="{x1}" y1="{y + bh / 2}" x2="{x2}" y2="{y + bh / 2}" stroke="var(--ink-3)" stroke-width="1.5" marker-end="url(#wxl)"/>')
+            else:
+                out.append(f'<line x1="{x + bw / 2}" y1="{y + bh}" x2="{x + bw / 2}" y2="{ny - 2}" stroke="var(--ink-3)" stroke-width="1.5" marker-end="url(#wxl)"/>')
+    out.append('<text x="320" y="392" text-anchor="middle" font-size="10" fill="var(--ink-3)">a learned model can replace step four; steps one to three still feed it, and step seven stays with a person</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
+def g_twoengines() -> str:
+    """A forecast model and a chat assistant, side by side on the dimensions that matter."""
+    rows = _rows('twoengines', [
+        {'dimension': 'Predicts', 'forecast_model': 'the state of the atmosphere, hours to days ahead', 'chat_assistant': 'the next token in a text'},
+        {'dimension': 'Trained on', 'forecast_model': 'decades of reanalysis: gridded physical variables', 'chat_assistant': 'text from the web, books and code'},
+        {'dimension': 'Input at run time', 'forecast_model': 'the analysis: the atmosphere right now', 'chat_assistant': 'your words, and whatever a tool returns'},
+        {'dimension': 'Output', 'forecast_model': 'numbers on a grid, with lead times', 'chat_assistant': 'fluent language'},
+        {'dimension': 'Scored by', 'forecast_model': 'skill scores against what happened', 'chat_assistant': 'benchmarks and people, not the weather'},
+        {'dimension': 'Fails by', 'forecast_model': 'drift, resolution, rare events', 'chat_assistant': 'confident text with no basis'},
+        {'dimension': 'Right job', 'forecast_model': 'the forecast', 'chat_assistant': 'explaining and routing to the forecast'},
+    ])[:7]
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="A forecast model beside a chat assistant across seven dimensions: what each predicts, what it is trained on, its input at run time, its output, how it is scored, how it fails and the job it is right for.">']
+    cols = [('DIMENSION', 14, 128, None), ('FORECAST MODEL', 150, 236, 'var(--steel)'), ('CHAT ASSISTANT', 394, 232, 'var(--amber)')]
+    for name, x, w, c in cols:
+        out.append(f'<text x="{x + 10}" y="26" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="{c or "var(--ink-3)"}">{name}</text>')
+    out.append('<rect x="150" y="34" width="236" height="352" rx="10" fill="var(--steel-wash)" opacity=".55"/>')
+    out.append('<rect x="394" y="34" width="232" height="352" rx="10" fill="var(--amber-wash)" opacity=".55"/>')
+    y = 40
+    rh = 49
+    for r in rows:
+        out.append(f'<line x1="14" y1="{y + rh - 3}" x2="626" y2="{y + rh - 3}" stroke="var(--border)" stroke-width="1"/>')
+        out.append(_lines(24, y + 18, _wrap(r['dimension'], 18)[:2], 11, 'var(--ink)', 13, weight='800'))
+        out.append(_lines(160, y + 17, _wrap(r['forecast_model'], 40)[:2], 9.8, 'var(--ink-2)', 13))
+        out.append(_lines(404, y + 17, _wrap(r['chat_assistant'], 40)[:2], 9.8, 'var(--ink-2)', 13))
+        y += rh
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
+def g_askbot() -> str:
+    """Three things that can happen when you ask a chat assistant for tomorrow's weather."""
+    rows = _rows('askbot', [
+        {'path': 'It answers from training', 'what_happens': 'fluent text shaped like a forecast, with no observation behind it', 'trust': 'not a forecast'},
+        {'path': 'It fetches a published forecast', 'what_happens': 'a search or browse tool returns a forecast office page and the assistant restates it', 'trust': 'as good as the source and the restating'},
+        {'path': 'It calls a forecast model', 'what_happens': 'a tool call returns model output; the assistant explains it and cites it', 'trust': 'the forecast model\'s skill, explained'},
+    ])[:3]
+    colours = ['var(--accent)', 'var(--amber)', 'var(--good)']
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="Three paths when a chat assistant is asked for tomorrow\'s weather: an answer from training that is not a forecast, a published forecast fetched by a tool and restated, or a call to a forecast model whose output the assistant explains.">']
+    out.append('<text x="320" y="26" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">"Will it rain tomorrow?"</text>')
+    for i, r in enumerate(rows):
+        x, y, w, h = 14 + i * 204, 42, 196, 300
+        c = colours[i % 3]
+        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="var(--surface)" stroke="{c}" stroke-width="1.5"/>')
+        out.append(f'<circle cx="{x + 24}" cy="{y + 26}" r="13" fill="{c}"/><text x="{x + 24}" y="{y + 31}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">{i + 1}</text>')
+        out.append(_lines(x + 14, y + 62, _wrap(r['path'], 24)[:2], 12.5, 'var(--ink)', 15, weight='800'))
+        out.append(_lines(x + 14, y + 104, _wrap(r['what_happens'], 32)[:6], 10, 'var(--ink-2)', 14))
+        tl = _wrap(r['trust'], 30)[:2]
+        out.append(f'<rect x="{x + 14}" y="{y + h - 24 - 14 * len(tl) - 8}" width="{w - 28}" height="{14 * len(tl) + 16}" rx="8" fill="{c}" opacity=".12"/>')
+        out.append(_lines(x + w / 2, y + h - 24 - 14 * len(tl) + 10, tl, 9.6, 'var(--ink)', 14, anchor='middle', weight='700'))
+    out.append('<text x="320" y="372" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">Only one of these is a forecast. The assistant\'s job is to reach it, explain it and say where it came from.</text>')
+    out.append('<text x="320" y="390" text-anchor="middle" font-size="9.5" fill="var(--ink-3)">the same three paths apply to a return, a claim or a log file</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
+def g_maas() -> str:
+    """Models-as-a-Service on OpenShift AI: one governed gateway in front of many models."""
+    rows = _rows('maas', [
+        {'layer': 'Consumers', 'component': 'mission apps, notebooks, agents', 'role': 'call one API with their own identity and quota'},
+        {'layer': 'Gateway', 'component': 'Models-as-a-Service gateway', 'role': 'API keys, rate limits, usage metering, audit'},
+        {'layer': 'Catalogue', 'component': 'model registry and AI hub', 'role': 'which model, which version, approved for what'},
+        {'layer': 'Serving', 'component': 'KServe runtimes', 'role': 'a forecast or scoring model behind an endpoint'},
+        {'layer': 'Serving', 'component': 'vLLM, llm-d, AI Inference Server', 'role': 'an LLM behind an OpenAI-compatible endpoint'},
+        {'layer': 'Grounding', 'component': 'vector store, pipelines, TrustyAI', 'role': 'retrieval, retraining, evaluation and drift'},
+        {'layer': 'Platform', 'component': 'OpenShift AI on OpenShift', 'role': 'GPU nodes, identity, policy, lifecycle, disconnected'},
+        {'layer': 'Data', 'component': 'open observations and reanalysis', 'role': 'inside the boundary your authorization dictates'},
+    ])[:8]
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="Models-as-a-Service on OpenShift AI as a stack: consumers call one gateway that handles keys, limits, metering and audit; a catalogue records which model is approved for what; KServe serves predictive models and vLLM, llm-d and the AI Inference Server serve LLMs; grounding, pipelines and evaluation sit beside them; OpenShift provides GPUs, identity, policy and lifecycle; the data stays inside the boundary.">']
+    y = 14
+    rh = 44
+    tones = {'Consumers': 'var(--surface-2)', 'Gateway': 'var(--accent-wash)', 'Catalogue': 'var(--violet-wash)', 'Serving': 'var(--steel-wash)', 'Grounding': 'var(--good-wash)', 'Platform': 'var(--surface-2)', 'Data': 'var(--amber-wash)'}
+    for r in rows:
+        fill = tones.get(r['layer'], 'var(--surface)')
+        out.append(f'<rect x="14" y="{y}" width="612" height="{rh - 4}" rx="8" fill="{fill}" stroke="var(--border-strong)"/>')
+        out.append(f'<text x="26" y="{y + 25}" font-size="9" font-weight="700" letter-spacing="1.2" fill="var(--ink-3)">{E(r["layer"].upper())}</text>')
+        out.append(f'<text x="118" y="{y + 25}" font-size="11.5" font-weight="800" fill="var(--ink)">{E(r["component"])}</text>')
+        out.append(f'<text x="340" y="{y + 25}" font-size="10" fill="var(--ink-2)">{E(r["role"])}</text>')
+        y += rh
+    out.append(f'<text x="320" y="{y + 20}" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--ink)">One cluster, two paths: the forecast model keeps its own endpoint; the language model sits behind the gateway with identity, quotas and showback.</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
+def g_wxladder() -> str:
+    """The pyramid with a weather example on every rung."""
+    rows = _rows('wxladder', [
+        {'rung': 'judgement', 'weather_example': 'a forecaster issues the warning; an emergency manager orders the evacuation', 'who': 'people, by name'},
+        {'rung': 'knowledge', 'weather_example': 'warning criteria, climatology, the office\'s local experience, cited guidance', 'who': 'the forecast office'},
+        {'rung': 'information', 'weather_example': 'a 70% chance of rain at this grid point at 15:00 tomorrow', 'who': 'the forecast model'},
+        {'rung': 'data', 'weather_example': 'satellite radiances, radiosonde profiles, station readings, radar returns', 'who': 'instruments and reanalysis'},
+    ])[:4]
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="The data-to-judgement pyramid with weather examples: data is observations and reanalysis, information is the model\'s forecast fields, knowledge is warning criteria and local guidance, judgement is the forecaster issuing the warning.">']
+    out.append('<g><polygon points="150,30 290,330 10,330" fill="none" stroke="var(--border-strong)"/>'
+               '<polygon points="150,32 211,164 89,164" fill="var(--violet)"/><polygon points="87,168 213,168 221,186 79,186" fill="#1D4ED8"/>'
+               '<polygon points="78,190 222,190 252,254 48,254" fill="var(--good)"/><polygon points="46,258 254,258 261,272 39,272" fill="#D99A00"/>'
+               '<polygon points="38,276 262,276 281,316 19,316" fill="#C2410C"/><polygon points="17,320 283,320 288,330 12,330" fill="var(--accent)"/>'
+               '<text x="150" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">04</text><text x="150" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">03</text>'
+               '<text x="150" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">02</text>'
+               '<text x="150" y="352" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing=".8" fill="var(--ink-3)">DATA · INFORMATION · KNOWLEDGE · JUDGEMENT</text></g>')
+    y = 30
+    for r in rows:
+        c = _rung_colour(r['rung'])
+        out.append(f'<rect x="312" y="{y}" width="314" height="78" rx="10" fill="var(--surface)" stroke="{c}" stroke-width="1.4"/>')
+        out.append(f'<rect x="324" y="{y + 12}" width="92" height="18" rx="9" fill="{c}" opacity=".14"/><circle cx="334" cy="{y + 21}" r="3.5" fill="{c}"/>')
+        out.append(f'<text x="342" y="{y + 25}" font-size="9.5" font-weight="700" fill="var(--ink)">{E(r["rung"])}</text>')
+        out.append(_lines(324, y + 48, _wrap(r['weather_example'], 46)[:2], 10, 'var(--ink)', 13))
+        out.append(f'<text x="614" y="{y + 68}" text-anchor="end" font-size="9" fill="var(--ink-3)">{E(r["who"])}</text>')
+        y += 86
+    out.append('<text x="320" y="392" text-anchor="middle" font-size="10" fill="var(--ink-3)">every rung is worth more to the mission; the top one is never automated</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
+
+def g_wxmodels() -> str:
+    """Six learned weather models: who, when, inputs, output, licence and status."""
+    rows = _rows('wxmodels', [
+        {'model': 'GraphCast', 'who_when': 'Google DeepMind, 2023', 'inputs': 'ERA5 reanalysis; two analysis states', 'output': '10 days, 0.25 degree, 6-hourly', 'licence_status': 'code Apache-2.0; weights non-commercial'},
+        {'model': 'GenCast', 'who_when': 'Google DeepMind, 2024', 'inputs': 'ERA5; ensemble by diffusion', 'output': '15-day probabilistic ensemble', 'licence_status': 'open weights, see licence'},
+        {'model': 'Pangu-Weather', 'who_when': 'Huawei, 2023', 'inputs': 'ERA5; 3D transformer', 'output': '1 h to 7 days, 0.25 degree', 'licence_status': 'see repository'},
+        {'model': 'FourCastNet', 'who_when': 'NVIDIA, 2022', 'inputs': 'ERA5; Fourier neural operator', 'output': 'short to medium range', 'licence_status': 'open source'},
+        {'model': 'AIFS', 'who_when': 'ECMWF, 2025', 'inputs': 'ECMWF analysis; trained on ERA5', 'output': 'operational medium range', 'licence_status': 'open weights, CC BY'},
+        {'model': 'Aurora', 'who_when': 'Microsoft, 2025', 'inputs': 'multiple datasets; foundation model', 'output': 'weather and air quality', 'licence_status': 'see repository'},
+    ])[:6]
+    cols = [('MODEL', 14, 96), ('WHO · WHEN', 110, 118), ('INPUTS', 228, 140), ('OUTPUT', 368, 130), ('LICENCE · STATUS', 498, 128)]
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="A table of learned weather models with who made them and when, what they are trained on and take as input, what they output, and their licence and operational status.">']
+    for name, x, w in cols:
+        out.append(f'<text x="{x + 8}" y="24" font-size="9.5" font-weight="700" letter-spacing="1.2" fill="var(--ink-3)">{name}</text>')
+    y = 34
+    rh = 57
+    for r in rows:
+        out.append(f'<rect x="14" y="{y}" width="612" height="{rh - 5}" rx="8" fill="var(--surface)" stroke="var(--border)"/>')
+        out.append(f'<text x="22" y="{y + 22}" font-size="11.5" font-weight="800" fill="var(--ink)">{E(r["model"])}</text>')
+        out.append(_lines(118, y + 18, _wrap(r['who_when'], 22)[:2], 9.5, 'var(--ink-2)', 12))
+        out.append(_lines(236, y + 18, _wrap(r['inputs'], 27)[:3], 9, 'var(--ink-2)', 11.5))
+        out.append(_lines(376, y + 18, _wrap(r['output'], 25)[:3], 9, 'var(--ink-2)', 11.5))
+        out.append(_lines(506, y + 18, _wrap(r['licence_status'], 24)[:3], 9, 'var(--ink-2)', 11.5))
+        y += rh
+    out.append('<text x="320" y="392" text-anchor="middle" font-size="9.5" fill="var(--ink-3)">all of them learn from reanalysis and start from an analysis; check each licence before an agency runs one</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
+def g_hurricanes() -> str:
+    """The 2026 eastern Pacific season: track error and intensity bias per model, from the demo's own verification."""
+    rows = _rows('hurricanes', [
+        {'model': 'AIFS', 'family': 'AI', 'org': 'ECMWF', 'track72_km': '89', 'bias48_kt': '-41'},
+        {'model': 'IFS', 'family': 'physics', 'org': 'ECMWF', 'track72_km': '114', 'bias48_kt': '-20'},
+        {'model': 'AIGFS', 'family': 'AI', 'org': 'NOAA', 'track72_km': '121', 'bias48_kt': '-30'},
+        {'model': 'GFS', 'family': 'physics', 'org': 'NOAA', 'track72_km': '143', 'bias48_kt': '-19'},
+        {'model': 'HAFS-A', 'family': 'physics', 'org': 'NOAA, 2 km nest', 'track72_km': '', 'bias48_kt': '-5'},
+    ])
+    meta = DATA.get('hurricanes_meta') or {'cases': '145 homogeneous cases', 'season': '2026 eastern Pacific, 12 hurricanes', 'source': 'demo/data/season.js'}
+    ai, phys = 'var(--steel)', 'var(--ink-3)'
+    out = ['<svg viewBox="0 0 640 400" role="img" aria-label="Two charts from the season replay: mean 72-hour track error per model, where the AI models beat the physics models they start from, and 48-hour intensity bias, where the AI models forecast storms far too weak and only the hurricane-specific physics model comes close.">']
+    out.append('<text x="14" y="24" font-size="12.5" font-weight="800" fill="var(--ink)">Where the storm goes</text>')
+    out.append('<text x="14" y="40" font-size="9.5" fill="var(--ink-3)">mean 72-hour track error, km, lower is better</text>')
+    out.append('<text x="334" y="24" font-size="12.5" font-weight="800" fill="var(--ink)">How strong it gets</text>')
+    out.append('<text x="334" y="40" font-size="9.5" fill="var(--ink-3)">48-hour peak-wind bias, kt, zero is best</text>')
+    # left: track bars
+    tr = [r for r in rows if r.get('track72_km')]
+    tmax = max(float(r['track72_km']) for r in tr) or 1
+    y = 62
+    for r in tr:
+        v = float(r['track72_km']); w = 200 * v / (tmax * 1.05)
+        c = ai if r['family'].lower().startswith('ai') else phys
+        out.append(f'<text x="14" y="{y + 15}" font-size="11" font-weight="800" fill="var(--ink)">{E(r["model"])}</text>')
+        out.append(f'<text x="14" y="{y + 29}" font-size="8.5" fill="var(--ink-3)">{E(r["org"])} · {E(r["family"])}</text>')
+        out.append(f'<rect x="88" y="{y + 4}" width="{w:.1f}" height="22" rx="0" fill="{c}"/><rect x="{88 + w - 4:.1f}" y="{y + 4}" width="4" height="22" rx="2" fill="{c}"/>')
+        out.append(f'<text x="{88 + w + 6:.1f}" y="{y + 19}" font-size="11" font-weight="700" fill="var(--ink)">{E(r["track72_km"])} km</text>')
+        y += 46
+    out.append(f'<line x1="88" y1="58" x2="88" y2="{y}" stroke="var(--border-strong)" stroke-width="1"/>')
+    # right: bias bars (negative, drawn leftwards from a zero line at x=560)
+    br = [r for r in rows if r.get('bias48_kt')]
+    bmax = max(abs(float(r['bias48_kt'])) for r in br) or 1
+    zero = 596
+    y = 62
+    for r in br:
+        v = float(r['bias48_kt']); w = 200 * abs(v) / (bmax * 1.05)
+        c = ai if r['family'].lower().startswith('ai') else phys
+        out.append(f'<text x="334" y="{y + 15}" font-size="11" font-weight="800" fill="var(--ink)">{E(r["model"])}</text>')
+        out.append(f'<text x="334" y="{y + 29}" font-size="8.5" fill="var(--ink-3)">{E(r["org"])} · {E(r["family"])}</text>')
+        out.append(f'<rect x="{zero - w:.1f}" y="{y + 4}" width="{w:.1f}" height="22" fill="{c}"/><rect x="{zero - w:.1f}" y="{y + 4}" width="4" height="22" rx="2" fill="{c}"/>')
+        out.append(f'<text x="{zero - w - 6:.1f}" y="{y + 19}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">{E(r["bias48_kt"])} kt</text>')
+        y += 46
+    out.append(f'<line x1="{zero}" y1="58" x2="{zero}" y2="{y}" stroke="var(--border-strong)" stroke-width="1"/>')
+    out.append(f'<text x="{zero}" y="{y + 12}" text-anchor="middle" font-size="8.5" fill="var(--ink-3)">0</text>')
+    # legend + footer
+    ly = 340
+    out.append(f'<rect x="14" y="{ly}" width="10" height="10" rx="2" fill="{ai}"/><text x="30" y="{ly + 9}" font-size="9.5" fill="var(--ink-2)">AI model, started from the same analysis as its physics sibling</text>')
+    out.append(f'<rect x="14" y="{ly + 16}" width="10" height="10" rx="2" fill="{phys}"/><text x="30" y="{ly + 25}" font-size="9.5" fill="var(--ink-2)">physics model (numerical weather prediction)</text>')
+    out.append(f'<text x="320" y="382" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">AI for where; physics, or AI with a correction, for how strong. Hybrid, not replacement.</text>')
+    out.append(f'<text x="320" y="396" text-anchor="middle" font-size="9" fill="var(--ink-3)">{E(meta["season"])} · {E(meta["cases"])} · {E(meta["source"])}</text>')
+    out.append('</svg>')
+    return '\n'.join(out)
+
 GRAPHICS = {
     'agent-loop': g_agent_loop, 'architecture': g_architecture, 'boundary': g_boundary,
     'pipeline': g_pipeline, 'toolchain': g_toolchain, 'gaps': g_gaps, 'pyramid': g_pyramid,
@@ -948,6 +1193,7 @@ GRAPHICS = {
     'brief': g_brief, 'timeline': g_timeline, 'growth': g_growth, 'where': g_where,
     'trace': g_trace, 'context': g_context, 'fanout': g_fanout,
     'knobs': g_knobs, 'newlab': g_newlab, 'usecases': g_usecases, 'afternoon': g_afternoon,
+    'wxchain': g_wxchain, 'twoengines': g_twoengines, 'askbot': g_askbot, 'maas': g_maas, 'wxladder': g_wxladder, 'wxmodels': g_wxmodels, 'hurricanes': g_hurricanes,
 }
 
 # --------------------------------------------------------------------------- page
@@ -1007,7 +1253,15 @@ def render_slide(s: dict, i: int, total: int, outline: dict) -> str:
         </article>'''
 
 
-def build(outline: dict) -> str:
+FONT_LINK = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=Red+Hat+Mono:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;700&display=swap">'
+
+
+def font_link(font_css: str | None) -> str:
+    """The Google Fonts link, or a relative stylesheet when the page ships its own fonts."""
+    return f'<link rel="stylesheet" href="{E(font_css)}">' if font_css else FONT_LINK
+
+
+def build(outline: dict, font_css: str | None = None) -> str:
     global DATA
     DATA = outline.get('graphic_data', {}) or {}
     slides = outline['slides']
@@ -1020,9 +1274,7 @@ def build(outline: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=Red+Hat+Mono:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+{font_link(font_css)}
 <style>{CSS}</style>
 </head>
 <body>
@@ -1115,6 +1367,7 @@ ESSAY_CSS = r"""
 .essay .topbar a{font-family:"Red Hat Mono",monospace;font-size:.7rem;color:var(--ink-3);text-decoration:none}
 .essay .topbar a:hover{color:var(--accent-ink)}
 .essay .verifybox{border:1px dashed var(--border-strong);border-radius:10px;padding:12px 16px;font-size:.86rem;color:var(--ink-2);background:var(--surface-2);max-width:70ch}
+.essay .verifybox ul{margin:6px 0 0;padding-left:1.2em}.essay .verifybox li{margin:3px 0}.essay ul.srcs{font-family:"Red Hat Mono",monospace;font-size:.7rem;color:var(--ink-3);padding-left:1.2em;word-break:break-all}.essay ul.srcs a{color:var(--ink-3)}
 .essay .verifybox b{color:var(--amber);font-family:"Red Hat Mono",monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
 @media print{.essay{max-width:none;padding:0}.essay figure,.essay section{break-inside:avoid}.essay .topbar,.essay nav.toc{display:none}body{background:#fff}}
 @media (max-width:640px){.essay nav.toc ol{columns:1}.essay p{font-size:.98rem}}
@@ -1141,7 +1394,7 @@ def history_table_html(rows: list[dict]) -> str:
     return f'<div class="tablewrap"><table><thead>{head}</thead><tbody>{body}</tbody></table></div>'
 
 
-def build_essay(essay: dict, links: dict) -> str:
+def build_essay(essay: dict, links: dict, font_css: str | None = None) -> str:
     words = essay.get('word_count') or _word_count(essay)
     toc = ''.join(f'<li><a href="#{E(s["id"])}">{E(s["heading"])}</a></li>' for s in essay['sections'])
     parts = []
@@ -1160,15 +1413,22 @@ def build_essay(essay: dict, links: dict) -> str:
             body = ''.join(ps) + fig + pull
         parts.append(f'<section id="{E(s["id"])}"><h2><small>{i + 1:02d}</small>{E(s["heading"])}</h2>{body}</section>')
     states = [c for c in history() if c.get('first_parent', True)]
-    appendix = f'''<section class="appendix" id="appendix-history">
+    rests_on = essay.get('rests_on') or 'Dates, counts and sizes come from the repository and can be re-derived. The account of what the agent did, where it ran and what hurt is the builder\'s recollection of the session, written down the same week. Where the essay repeats a federal or product claim it uses only the wording of the 15-minute briefing and its handout, which were limited to what was read on the model vendor\'s own pages (Anthropic\'s) on 19 November 2026.'
+    vbq = essay.get('verify_before_quoting') or []
+    vbq_html = ('<ul>' + ''.join(f'<li>{E(v)}</li>' for v in vbq) + '</ul>') if vbq else 'The briefing\'s appendix lists the claims that could not be read from a primary page that week. Re-check them from a workstation with normal egress before repeating them to a customer.'
+    srcs = essay.get('sources_read') or []
+    srcs_html = ('<p>Pages read while writing, with the date in the text:</p><ul class="srcs">' + ''.join(f'<li><a href="{E(u)}">{E(u)}</a></li>' for u in srcs) + '</ul>') if srcs else ''
+    appendix_a = '' if essay.get('history_table') is False else f'''<section class="appendix" id="appendix-history">
       <h2><small>Appendix A</small>The numbers, from the git log</h2>
       <p>The growth figures above are drawn from this table: the state of the main branch after each of its {len(states)} commits, read from the git tree by <code>bin/mine-history.py</code>. Times are UTC. ES is the count of Spanish strings, SVG the count of inline vector graphics in the deck, Console the sections in the presenter console.</p>
       {history_table_html(states)}
-    </section>
+    </section>'''
+    appendix = appendix_a + f'''
     <section class="appendix" id="appendix-sources">
-      <h2><small>Appendix B</small>What this essay rests on</h2>
-      <p>Dates, counts and sizes come from the repository and can be re-derived. The account of what the agent did, where it ran and what hurt is the builder's recollection of the session, written down the same week. Where the essay repeats a federal or product claim it uses only the wording of the 15-minute briefing and its handout, which were limited to what was read on the model vendor's own pages (Anthropic's) on 19 November 2026.</p>
-      <div class="verifybox"><b>Verify before quoting</b>The briefing's appendix lists the claims that could not be read from a primary page that week. Re-check them from a workstation with normal egress before repeating them to a customer.</div>
+      <h2><small>{'Appendix B' if appendix_a else 'Appendix'}</small>{E(essay.get('rests_on_heading', 'What this essay rests on'))}</h2>
+      <p>{E(rests_on)}</p>
+      <div class="verifybox"><b>Verify before quoting</b>{vbq_html}</div>
+      {srcs_html}
     </section>'''
     return f'''<!doctype html>
 <html lang="en">
@@ -1176,27 +1436,25 @@ def build_essay(essay: dict, links: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(essay['title'])}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=Red+Hat+Mono:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+{font_link(font_css)}
 <style>{CSS}{ESSAY_CSS}</style>
 </head>
 <body>
 <main class="essay">
-  <div class="topbar"><a href="{E(links.get('talk', 'how-it-was-built-talk.html'))}">← the talk</a><a href="#" id="theme">dark / light</a></div>
+  <div class="topbar"><a href="{E(links.get('talk', 'how-it-was-built-talk.html'))}">← {E(links.get('talk_label', 'the talk').lower())}</a><a href="#" id="theme">dark / light</a></div>
   <header>
-    <span class="eyebrow">Red Hat · how it was built · the long form</span>
+    <span class="eyebrow">{E(essay.get('eyebrow', 'Red Hat · how it was built · the long form'))}</span>
     <h1>{E(essay['title'])}</h1>
     <p class="standfirst">{inline(essay['standfirst'])}</p>
-    <div class="meta"><span>{words:,} words</span><span>about {_reading_minutes(words)} minute{'' if _reading_minutes(words) == 1 else 's'}</span><span>November 2026</span><span>companion to a {links.get('talk_minutes', 28)}-minute talk</span></div>
+    <div class="meta"><span>{words:,} words</span><span>about {_reading_minutes(words)} minute{'' if _reading_minutes(words) == 1 else 's'}</span><span>{E(essay.get('dateline', 'November 2026'))}</span><span>companion to a {links.get('talk_minutes', 28)}-minute talk</span></div>
   </header>
   <nav class="toc"><b>Contents</b><ol>{toc}</ol></nav>
   {''.join(parts)}
   {appendix}
   <footer>
-    <a href="{E(links.get('talk', 'how-it-was-built-talk.html'))}">The talk</a>
-    <a href="{E(links.get('brief', 'how-it-was-built.html'))}">The 15-minute briefing</a>
-    <a href="{E(links.get('handout', 'docs/#_how_the_kit_was_built'))}">The handout</a>
+    <a href="{E(links.get('talk', 'how-it-was-built-talk.html'))}">{E(links.get('talk_label', 'The talk'))}</a>
+    {f'<a href="{E(links["brief"])}">The 15-minute briefing</a>' if links.get('brief') else ''}
+    {f'<a href="{E(links["handout"])}">The handout</a>' if links.get('handout') else ''}
     <a href="{E(links.get('repo', 'https://github.com/nommsweyMX/redhat-ai-tax-labs'))}">The repository</a>
     <span>MIT. Generated by bin/build-brief.py from the essay's JSON.</span>
   </footer>
@@ -1220,8 +1478,8 @@ def _adoc_inline(text: str) -> str:
 
 def build_essay_adoc(essay: dict, image_prefix: str) -> str:
     # Level-1 title and level-2 sections: docs/index.adoc includes the chapters inside a +1 level offset.
-    out = [f'// Generated by bin/build-brief.py from slides/how-it-was-built-essay.json. Edit the JSON, not this file.',
-           f'[#how-it-was-built-essay]', f'= {essay["title"]}', '', '[.lead]', _adoc_inline(essay['standfirst']), '']
+    out = [f'// Generated by bin/build-brief.py from {essay.get("source_json", "slides/how-it-was-built-essay.json")}. Edit the JSON, not this file.',
+           f'[#{essay.get("anchor", "how-it-was-built-essay")}]', f'= {essay["title"]}', '', '[.lead]', _adoc_inline(essay['standfirst']), '']
     for i, s in enumerate(essay['sections']):
         out.append(f'[#{s["id"]}]')
         out.append(f'== {s["heading"]}')
@@ -1237,14 +1495,44 @@ def build_essay_adoc(essay: dict, image_prefix: str) -> str:
         else:
             out += [_adoc_inline(p) + '\n' for p in ps] + fig + pull
     states = [c for c in history() if c.get('first_parent', True)]
-    out += ['[#how-it-was-built-numbers]', '== The numbers, from the git log', '',
+    if essay.get('history_table') is not False:
+      out += ['[#how-it-was-built-numbers]', '== The numbers, from the git log', '',
             f'The state of the main branch after each of its {len(states)} commits, read from the git tree by `bin/mine-history.py`. Times are UTC. ES is the count of Spanish strings, SVG the count of inline vector graphics in the deck, Console the sections in the presenter console.', '',
             '.Main, commit by commit', '[cols="1,1,5,1,1,1,1,1,1", options="header"]', '|===', '| Date | UTC | What landed | Deck KB | Slides | Labs | ES | SVG | Console', '']
-    for c in states:
-        out.append(f'| {c["date"][5:]} | {c["time"]} | {c["subject"].replace("|", "¦")} | {c["deck_kb"]} | {c["slides"]} | {c["labs"]} | {c["es_keys"]} | {c["svgs"]} | {c["console_sections"]}')
-    out += ['|===', '', '== What this essay rests on', '',
-            'Dates, counts and sizes come from the repository and can be re-derived. The account of what the agent did, where it ran and what hurt is the builder\'s recollection of the session, written down the same week. Where the essay repeats a federal or product claim it uses only the wording of the methods briefing in the previous chapter, which was limited to what was read on the model vendor\'s own pages (Anthropic\'s) on 19 November 2026; re-check anything in that chapter\'s verify-before-quoting list before repeating it to a customer.', '']
+      for c in states:
+          out.append(f'| {c["date"][5:]} | {c["time"]} | {c["subject"].replace("|", "¦")} | {c["deck_kb"]} | {c["slides"]} | {c["labs"]} | {c["es_keys"]} | {c["svgs"]} | {c["console_sections"]}')
+      out += ['|===', '']
+    rests_on = essay.get('rests_on_adoc') or essay.get('rests_on') or 'Dates, counts and sizes come from the repository and can be re-derived. The account of what the agent did, where it ran and what hurt is the builder\'s recollection of the session, written down the same week. Where the essay repeats a federal or product claim it uses only the wording of the methods briefing in the previous chapter, which was limited to what was read on the model vendor\'s own pages (Anthropic\'s) on 19 November 2026; re-check anything in that chapter\'s verify-before-quoting list before repeating it to a customer.'
+    out += [f'== {essay.get("rests_on_heading", "What this essay rests on")}', '', rests_on, '']
+    if essay.get('verify_before_quoting'):
+        out += ['.Verify before quoting', '[NOTE]', '====']
+        out += [f'* {v}' for v in essay['verify_before_quoting']]
+        out += ['====', '']
+    if essay.get('sources_read'):
+        out += ['.Pages read while writing', '[%collapsible]', '====']
+        out += [f'* {u}' for u in essay['sources_read']]
+        out += ['====', '']
     return '\n'.join(out)
+
+
+def build_essay_md(essay: dict, image_prefix: str) -> str:
+    """A Markdown rendering of a companion note, with the figures as images."""
+    out = [f'# {essay["title"]}', '', essay['standfirst'], '']
+    for s in essay['sections']:
+        out += [f'## {s["heading"]}', '']
+        ps = s['paragraphs']
+        key = s.get('graphic') or ''
+        fig = [f'![{s.get("graphic_caption", key)}]({image_prefix}{key}.png)', '', f'*{s.get("graphic_caption", "")}*', ''] if key in GRAPHICS else []
+        pull = [f'> {s["pullquote"]}', ''] if s.get('pullquote') else []
+        if len(ps) >= 4:
+            out += [ps[0], '', ps[1], ''] + fig + [ps[2], '', ps[3], ''] + pull + [q + '\n' for q in ps[4:]]
+        else:
+            out += [q + '\n' for q in ps] + fig + pull
+    if essay.get('verify_before_quoting'):
+        out += ['## Verify before quoting', ''] + [f'- {v}' for v in essay['verify_before_quoting']] + ['']
+    if essay.get('sources_read'):
+        out += ['## Pages read while writing', ''] + [f'- {u}' for u in essay['sources_read']] + ['']
+    return '\n'.join(out).replace('\n\n\n', '\n\n')
 
 
 def standalone_svg(key: str) -> str:
@@ -1272,6 +1560,8 @@ def main() -> int:
     ap.add_argument('--image-prefix', default='built/', help='with --adoc: path prefix for the figure PNGs, relative to imagesdir')
     ap.add_argument('--svg-dir', type=Path, help='write every graphic as a standalone SVG into this folder')
     ap.add_argument('--history', type=Path, help='per-commit metrics JSON from bin/mine-history.py')
+    ap.add_argument('--font-css', help='relative stylesheet for the Red Hat fonts instead of the Google Fonts link')
+    ap.add_argument('--md', type=Path, help='with --essay: also write this Markdown rendering')
     ap.add_argument('--out', type=Path, help='output HTML')
     a = ap.parse_args()
     global HISTORY_PATH
@@ -1289,17 +1579,20 @@ def main() -> int:
         essay = json.loads(a.essay.read_text(encoding='utf-8'))
         out = a.out or Path('slides/how-it-was-built-essay.html')
         DATA = essay.get('graphic_data', {}) or {}
-        out.write_text(build_essay(essay, essay.get('links', {})), encoding='utf-8')
+        out.write_text(build_essay(essay, essay.get('links', {}), a.font_css), encoding='utf-8')
         print(f'Wrote {out} ({out.stat().st_size:,} bytes, {len(essay["slides"]) if "slides" in essay else len(essay["sections"])} sections, {essay.get("word_count") or _word_count(essay):,} words)')
         if a.adoc:
             a.adoc.write_text(build_essay_adoc(essay, a.image_prefix), encoding='utf-8')
             print(f'Wrote {a.adoc}')
+        if a.md:
+            a.md.write_text(build_essay_md(essay, a.image_prefix), encoding='utf-8')
+            print(f'Wrote {a.md}')
         did = True
     if a.outline or not did:
         outline_path = a.outline or Path('slides/how-it-was-built.json')
         out = a.out or Path('slides/how-it-was-built.html')
         outline = json.loads(outline_path.read_text(encoding='utf-8'))
-        out.write_text(build(outline), encoding='utf-8')
+        out.write_text(build(outline, a.font_css), encoding='utf-8')
         print(f'Wrote {out} ({out.stat().st_size:,} bytes, {len(outline["slides"])} slides)')
     return 0
 
