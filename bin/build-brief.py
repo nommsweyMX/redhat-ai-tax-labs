@@ -1066,9 +1066,9 @@ def g_maas() -> str:
     for r in rows:
         fill = tones.get(r['layer'], 'var(--surface)')
         out.append(f'<rect x="14" y="{y}" width="612" height="{rh - 4}" rx="8" fill="{fill}" stroke="var(--border-strong)"/>')
-        out.append(f'<text x="26" y="{y + 25}" font-size="9" font-weight="700" letter-spacing="1.2" fill="var(--ink-3)">{E(r["layer"].upper())}</text>')
-        out.append(f'<text x="118" y="{y + 25}" font-size="11.5" font-weight="800" fill="var(--ink)">{E(r["component"])}</text>')
-        out.append(f'<text x="340" y="{y + 25}" font-size="10" fill="var(--ink-2)">{E(r["role"])}</text>')
+        out.append(f'<text x="24" y="{y + 25}" font-size="8.2" font-weight="700" letter-spacing=".9" fill="var(--ink-3)">{E(r["layer"].upper())}</text>')
+        out.append(f'<text x="128" y="{y + 25}" font-size="11.5" font-weight="800" fill="var(--ink)">{E(r["component"])}</text>')
+        out.append(f'<text x="352" y="{y + 25}" font-size="9.8" fill="var(--ink-2)">{E(r["role"])}</text>')
         y += rh
     out.append(f'<text x="320" y="{y + 20}" text-anchor="middle" font-size="9.8" font-weight="700" fill="var(--ink)">One cluster, two paths: the forecast model keeps its own endpoint; the language model sits behind the gateway with identity, quotas and showback.</text>')
     out.append('</svg>')
