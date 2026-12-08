@@ -17,3 +17,6 @@ labs/lab04-rag/corpus/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Showcase bundle output (python3 showcase/build-showcase.py)
+dist/

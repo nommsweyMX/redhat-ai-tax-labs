@@ -217,6 +217,35 @@ make all       # everything above
 and publishes them to GitHub Pages, with the interactive deck as the landing
 page: https://nommsweymx.github.io/redhat-ai-tax-labs/
 
+== The AI Solution Showcase: one offline folder
+
+`showcase/` builds a single folder that presents this kit first, then the tax and
+weather use cases from the `weather-ai` repository, the other FinLEJ and Civilian
+accounts, and how to run it all, behind a landing page in the style of a product
+portal. Every page in the folder opens from disk with no sign-in and no network:
+fonts are bundled, the two scripts the source pages used to pull from a CDN are
+vendored, and the weather gallery's runtime fetches are replaced by embedded copies.
+
+[source,bash]
+----
+# once: the vendored packages (reveal.js 4.6.1 and marked 12.0.2 from npm) and the reveal.js converter
+mkdir -p ../vendor && cd ../vendor && npm pack reveal.js@4.6.1 marked@12.0.2 \
+  && mkdir -p reveal marked && tar -xzf reveal.js-4.6.1.tgz -C reveal --strip-components=1 \
+  && tar -xzf marked-12.0.2.tgz -C marked --strip-components=1 && cd -
+gem install --user-install asciidoctor-revealjs
+
+python3 showcase/build-showcase.py --weather ../weather-ai --vendor ../vendor --out dist
+----
+
+That writes `dist/ai-asa-bscalio.261210/` (open `index.html`), `dist/ai-asa-bscalio.261210.zip`,
+`dist/ai-asa-bscalio.261210.sh` (Linux and macOS: `sh -x dist/ai-asa-bscalio.261210.sh`
+unpacks to `$HOME` and opens Chrome, serving the folder on `127.0.0.1:8765` when python3 is
+present) and `dist/ai-asa-bscalio.261210.exe` (Windows: unpacks beside the user profile and
+opens Chrome; built from `showcase/launcher.c` with mingw, or from the prebuilt
+`showcase/launcher.exe` when no cross-compiler is installed). The landing page is rendered
+from `showcase/showcase.json`; edit the JSON, not the HTML. The agency marks on it are
+typographic placeholders, not official seals.
+
 == A note on the sample content
 
 The notice families, publication references and taxonomy entries here are

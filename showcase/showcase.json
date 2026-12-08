@@ -1,0 +1,623 @@
+{
+  "_comment": "Source of truth for the AI Solution Showcase landing page (showcase/build-showcase.py renders it). Every one-line description restates the page or document it points to; the inventory behind it was read from both repositories on 8 December 2026. FinLEJ and NAPS are the author's readings of segment names that are not publicly documented.",
+  "name": "ai-asa-bscalio.261210",
+  "title": "AI Solution Showcase",
+  "brand": "Red Hat",
+  "org_line": "North America Public Sector · a solution architect's showcase · December 2026 · nothing here needs a sign-in",
+  "description": "The IRS AI event kit first, then the tax use case and the weather use case scored against reality, and the same pattern carried to the other FinLEJ and Civilian accounts, in one offline folder.",
+  "hero": {
+    "eyebrow": "Red Hat · AI Solution Showcase · tax, weather, and every agency with its own weather",
+    "title": "Two kinds of AI, one platform, judgement human",
+    "lead": "Start with the kit: eight hands-on labs, a deck and a documentation book built for tax administration. Then two use cases, tax and weather, the second scored against what actually happened, and the same ladder carried to the other FinLEJ and Civilian accounts and across the territories under the North America Public Sector auspice and mission domain (FinLEJ and NAPS are the author's readings of segment names; see the note under Other accounts). Every page here opens from a plain folder.",
+    "buttons": [
+      {
+        "label": "Open the kit",
+        "href": "kit/index.html"
+      },
+      {
+        "label": "Run the labs in your browser",
+        "href": "kit/index.html#labs"
+      },
+      {
+        "label": "The weather talk",
+        "href": "weather/presentation/two-kinds-of-ai/index.html"
+      },
+      {
+        "label": "Forecasting the Storm",
+        "href": "weather/index.html"
+      }
+    ],
+    "filter_placeholder": "Filter: labs, hurricane, ISSO"
+  },
+  "file_note": "You opened this from a file. Everything in the folder works this way, with no account and no connection; only the items marked 'needs internet' open pages hosted elsewhere.",
+  "sections": [
+    {
+      "id": "kit",
+      "nav": "The kit",
+      "badge": "KIT",
+      "badge_name": "The IRS AI event kit",
+      "eyebrow": "Start here · the kit",
+      "title": "Red Hat AI for Intelligent Tax Administration",
+      "lead": "Presentation, hands-on labs and documentation for the Red Hat, Four Inc. and Carahsoft virtual event on modernizing tax administration with AI and automation. Eight labs walk the whole path: standing a model up inside your boundary, teaching it your agency's vocabulary, serving it through a filing-season peak, grounding its answers in your published guidance, automating the operational toil around it, proving the result to an authorizing official, pointing the same retrieval pattern at your own logs, and running the whole loop end to end on one platform.",
+      "notes": [
+        "One theme runs through all of it: the ladder from data to information to knowledge to judgement. Data is what happened; information is data in context for one case; knowledge is the guidance, precedent and runbooks the institution owns; judgement is a determination someone signs. Judgement stays human: automation executes what was decided, it never decides.",
+        "Every command is real and copyable. Every lab runs in two modes: one that needs nothing but a shell, and one that executes against your own environment."
+      ],
+      "tiles": [
+        {
+          "title": "The interactive deck",
+          "href": "kit/index.html",
+          "kind": "Deck",
+          "icon": "deck",
+          "blurb": "Eighteen slides plus eight virtual terminals you type into, a glossary, and a Demo view that plays all eight labs hands-free.",
+          "meta": "P opens the presenter console · the theme button switches dark"
+        },
+        {
+          "title": "Labs, in the browser",
+          "href": "kit/index.html#labs",
+          "kind": "Labs view",
+          "icon": "lab",
+          "blurb": "Every lab as a virtual terminal inside the deck: type the commands, read the expected output. No cluster, GPU or credentials.",
+          "meta": "deck #labs"
+        },
+        {
+          "title": "Demo view",
+          "href": "kit/index.html#demo",
+          "kind": "Demo",
+          "icon": "demo",
+          "blurb": "All eight labs played hands-free in a continuous loop, for a projector or a booth screen.",
+          "meta": "deck #demo"
+        },
+        {
+          "title": "Presenter console",
+          "href": "kit/presenter-notes.html",
+          "kind": "Console",
+          "icon": "console",
+          "blurb": "26 sections (18 slides, 8 labs) with the talk track, planted questions, step cards and chapter labels; opened from the deck with P and kept in step.",
+          "meta": "remembers where you were"
+        },
+        {
+          "title": "Documentation book",
+          "href": "kit/docs/index.html",
+          "kind": "Docs",
+          "icon": "book",
+          "blurb": "Event brief, AI fundamentals, one module per lab, the facilitator guide, adapting the kit, how it was built, and right tool, right scale.",
+          "meta": "21 chapters · one page"
+        },
+        {
+          "title": "Choose Your Own Adventure",
+          "href": "kit/adventure.html",
+          "kind": "Catalogue",
+          "icon": "compass",
+          "blurb": "Six reading orders by job, every lab, slide, guide and tool, and what a live run needs. Nothing here needs a cluster, a GPU or credentials.",
+          "meta": "58 items"
+        },
+        {
+          "title": "Slide show",
+          "href": "kit/slides.html",
+          "kind": "Slides",
+          "icon": "deck",
+          "blurb": "The event deck as a reveal.js slide show with speaker notes.",
+          "meta": "S opens the speaker view"
+        },
+        {
+          "title": "PowerPoint export",
+          "href": "kit/exports/redhat-ai-tax-administration.pptx",
+          "kind": "Download",
+          "icon": "archive",
+          "blurb": "Eleven editable slides with speaker notes, for platforms that require a slide upload.",
+          "meta": ".pptx · 87 KB"
+        },
+        {
+          "title": "Read me",
+          "href": "kit/readme.html",
+          "kind": "Guide",
+          "icon": "note",
+          "blurb": "What is in here, how to run the labs, the deck's switches, and how the kit is published.",
+          "meta": "README.adoc"
+        }
+      ],
+      "subsections": [
+        {
+          "title": "The eight labs",
+          "lead": "Each lab is a chapter in the book, a virtual terminal in the deck's Labs view, and a shell script under kit/labs/ that runs anywhere in simulate mode and against your own environment in live mode.",
+          "tiles": [
+            {
+              "title": "Lab 01: Serve a model inside your boundary",
+              "href": "kit/docs/index.html#lab-01",
+              "kind": "Lab",
+              "icon": "shield",
+              "blurb": "A supported LLM classifying taxpayer contacts on hardware you control.",
+              "meta": "Red Hat AI Inference Server · kit/labs/lab01-rhel-ai",
+              "rung": "information"
+            },
+            {
+              "title": "Lab 02: Teach it your notice taxonomy",
+              "href": "kit/docs/index.html#lab-02",
+              "kind": "Lab",
+              "icon": "book",
+              "blurb": "A tuned model that knows your notice families, queues and house style.",
+              "meta": "SDG Hub and Training Hub on Red Hat AI · kit/labs/lab02-customization",
+              "rung": "knowledge"
+            },
+            {
+              "title": "Lab 03: Survive filing season",
+              "href": "kit/docs/index.html#lab-03",
+              "kind": "Lab",
+              "icon": "chart",
+              "blurb": "An autoscaling inference service that absorbs an April load rehearsal.",
+              "meta": "OpenShift AI with KServe and vLLM · kit/labs/lab03-openshift-ai",
+              "rung": "information"
+            },
+            {
+              "title": "Lab 04: Ground answers in your own guidance",
+              "href": "kit/docs/index.html#lab-04",
+              "kind": "Lab",
+              "icon": "note",
+              "blurb": "Answers that carry their citation, and a refusal when they cannot.",
+              "meta": "OpenShift AI with a pgvector store · kit/labs/lab04-rag",
+              "rung": "knowledge"
+            },
+            {
+              "title": "Lab 05: Automate the toil around the model",
+              "href": "kit/docs/index.html#lab-05",
+              "kind": "Lab",
+              "icon": "gear",
+              "blurb": "Saturation detected and remediated in about a minute, with an audit trail.",
+              "meta": "Ansible Automation Platform with Event-Driven Ansible · kit/labs/lab05-ansible",
+              "rung": "judgement"
+            },
+            {
+              "title": "Lab 06: Prove it to your ISSO",
+              "href": "kit/docs/index.html#lab-06",
+              "kind": "Lab",
+              "icon": "shield",
+              "blurb": "The four checks an authorizing official actually runs, with real results.",
+              "meta": "RHEL, Compliance Operator, TrustyAI, Sigstore · kit/labs/lab06-trust",
+              "rung": "judgement"
+            },
+            {
+              "title": "Lab 07: Ask your own logs",
+              "href": "kit/docs/index.html#lab-07",
+              "kind": "Lab",
+              "icon": "console",
+              "blurb": "An on-cluster notebook over your own operational data, and the MTTR case for it.",
+              "meta": "OpenShift AI, OpenShift Logging · kit/labs/lab07-ops-notebook",
+              "rung": "knowledge"
+            },
+            {
+              "title": "Lab 08: One loop, end to end",
+              "href": "kit/docs/index.html#lab-08",
+              "kind": "Lab",
+              "icon": "ladder",
+              "blurb": "One platform carrying logs, scores, drafts, review, automation and answers, with the loop as the knowledge base.",
+              "meta": "OpenShift AI, Ansible Lightspeed, Event-Driven Ansible · kit/labs/lab08-grand-demo",
+              "rung": "judgement"
+            }
+          ]
+        },
+        {
+          "title": "How the kit was built",
+          "lead": "The methods behind the kit, for account solution architects: the open-source toolchain, how the kit was synthesized, how an agent harness works, and where it fits and fails for federal customers.",
+          "tiles": [
+            {
+              "title": "The 15-minute methods briefing",
+              "href": "kit/how-it-was-built.html",
+              "kind": "Briefing",
+              "icon": "talk",
+              "blurb": "The open-source toolchain, how the kit was synthesized, how an agent harness works, and where it fits and fails for Fed Civ and DoD.",
+              "meta": "N notes · F full screen"
+            },
+            {
+              "title": "The longer talk",
+              "href": "kit/how-it-was-built-talk.html",
+              "kind": "Talk",
+              "icon": "talk",
+              "blurb": "About 28 minutes: how the kit originated and progressed round by round, where everything ran, and what the agent was doing in the background.",
+              "meta": "N notes · F full screen"
+            },
+            {
+              "title": "Five rounds before one o'clock",
+              "href": "kit/how-it-was-built-essay.html",
+              "kind": "Essay",
+              "icon": "note",
+              "blurb": "The essay-length companion, also a chapter of the documentation book.",
+              "meta": "also in the book"
+            },
+            {
+              "title": "The handout",
+              "href": "kit/docs/index.html#how-the-irs-ai-kit-was-built-toolchain-method-and-what-it-teaches-about-agentic-tooling-for-federal-customers",
+              "kind": "Docs",
+              "icon": "book",
+              "blurb": "The handout behind the 15-minute briefing, with its verify-before-quoting list.",
+              "meta": "book chapter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tax",
+      "nav": "Tax use case",
+      "badge": "IRS",
+      "badge_name": "Tax administration",
+      "eyebrow": "Use case 1 · FinLEJ (the author's reading) · tax administration",
+      "title": "Tax administration: the IRS event",
+      "lead": "Tax administration has a shape that makes it unusually well suited to language models, and unusually unforgiving of the way they are normally deployed. The event brief sets the operating reality, the labs answer it one pattern at a time, and the adapting chapter shows how to carry the same patterns to another mission.",
+      "notes": [
+        "Extends to: the right tool, right scale chapter carries the same two scales to finance, law enforcement and justice (the author's reading of FinLEJ, to confirm with the account team), and the adapting chapter carries eight verified recipes with agent prompts and checks and a 23-row use-case catalogue for other missions."
+      ],
+      "tiles": [
+        {
+          "title": "Event brief",
+          "href": "kit/docs/index.html#event-brief",
+          "kind": "Docs",
+          "icon": "note",
+          "blurb": "The operating reality of tax administration, and why it is unusually well suited to language models and unusually unforgiving of the usual deployment.",
+          "meta": "book chapter"
+        },
+        {
+          "title": "AI fundamentals",
+          "href": "kit/docs/index.html#ai-fundamentals",
+          "kind": "Docs",
+          "icon": "book",
+          "blurb": "Everything in the labs works better when the room shares a mental model of what a language model actually does.",
+          "meta": "book chapter"
+        },
+        {
+          "title": "Facilitator guide",
+          "href": "kit/docs/index.html#facilitator-guide",
+          "kind": "Docs",
+          "icon": "compass",
+          "blurb": "For whoever is running the session: timing a 60-minute virtual event, which labs to run live, the deck's switches, the questions you will get.",
+          "meta": "book chapter"
+        },
+        {
+          "title": "Adapting the kit",
+          "href": "kit/docs/index.html#adapting-the-kit",
+          "kind": "Docs",
+          "icon": "gear",
+          "blurb": "How to modify the deck and the labs for your own use case: the extension points, eight verified recipes with agent prompts and checks, a 23-row use-case catalogue.",
+          "meta": "book chapter"
+        },
+        {
+          "title": "Right tool, right scale",
+          "href": "kit/docs/index.html#right-tool-right-scale",
+          "kind": "Docs",
+          "icon": "storm",
+          "blurb": "What a hurricane season teaches the tax cases and the other FinLEJ accounts: the learned models won on where the storm went and lost on how strong it got, and the reason is scale.",
+          "meta": "book chapter · the bridge to the weather use case"
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "nav": "Weather use case",
+      "badge": "NOAA",
+      "badge_name": "Weather",
+      "eyebrow": "Use case 2 · Civilian · weather",
+      "title": "Weather: two kinds of AI and one platform",
+      "lead": "What the forecast AI models choose and use, what a chat assistant predicts, and why Models-as-a-Service on OpenShift AI matters for every agency with its own weather. Weather is the one domain where a machine's answer is checked against reality the next day; the 2026 eastern Pacific hurricane season gives the kit's third rule a number.",
+      "tiles": [
+        {
+          "title": "Will it rain tomorrow? The talk",
+          "href": "weather/presentation/two-kinds-of-ai/index.html",
+          "kind": "Talk",
+          "icon": "talk",
+          "blurb": "Twenty slides, about 26 minutes: the forecast chain, what the learned models use, the season replayed, a matter of scale, what a chat assistant predicts, one platform, the other accounts.",
+          "meta": "N notes · G graphic full size · D dark"
+        },
+        {
+          "title": "The companion note",
+          "href": "weather/presentation/two-kinds-of-ai/companion.html",
+          "kind": "Note",
+          "icon": "note",
+          "blurb": "The talk in prose: one card per section with a recap at the end of each, every figure with a full-size pop-out, and a verify-before-quoting list.",
+          "meta": "4,497 words · 13 sections"
+        },
+        {
+          "title": "The takeaways",
+          "href": "weather/presentation/two-kinds-of-ai/takeaways.html",
+          "kind": "Cards",
+          "icon": "cards",
+          "blurb": "One card per section, the headline and the points to carry into a room; prints to a PDF.",
+          "meta": "13 cards · four questions"
+        },
+        {
+          "title": "The takeaways as a PDF",
+          "href": "weather/docs/two-kinds-of-ai-takeaways.pdf",
+          "kind": "Download",
+          "icon": "pdf",
+          "blurb": "The same page as a three-page PDF.",
+          "meta": ".pdf · 170 KB"
+        },
+        {
+          "title": "The season as a screen simulation",
+          "href": "weather/presentation/two-kinds-of-ai/demo.html",
+          "kind": "Demo",
+          "icon": "demo",
+          "blurb": "Eleven self-playing scenes (terminal, chat assistant, cluster, judgement desk), every pane labelled real, derived, representative or scripted.",
+          "meta": "space plays · arrows move · D dark"
+        },
+        {
+          "title": "The season lab",
+          "href": "weather/labs/season/run.sh",
+          "kind": "Lab script",
+          "icon": "lab",
+          "blurb": "The same scenes as a lab in the kit's format. Simulate mode prints them anywhere; live mode runs the query tool for real against the season data.",
+          "meta": "bash weather/labs/season/run.sh"
+        },
+        {
+          "title": "The query tool",
+          "href": "weather/tools/ask.py",
+          "kind": "Code",
+          "icon": "code",
+          "blurb": "Ask the season data a question. A small, honest tool over the season archive: it returns the forecast model's numbers; it does not forecast anything itself.",
+          "meta": "python3 weather/tools/ask.py --season"
+        },
+        {
+          "title": "The companion note as Markdown",
+          "href": "weather/docs/two-kinds-of-ai.md",
+          "kind": "Markdown",
+          "icon": "note",
+          "blurb": "The same arc in prose, with the figures as images, for a wiki or a repository.",
+          "meta": ".md · 60 KB"
+        }
+      ],
+      "subsections": [
+        {
+          "title": "Forecasting the Storm",
+          "lead": "AI weather forecasting, the 2026 eastern Pacific hurricanes, and the platform behind it: a briefing kit for account solution architects. A runnable demo replays every forecast four global models made for the season's twelve hurricanes, side by side with where the storms really went.",
+          "tiles": [
+            {
+              "title": "The briefing site",
+              "href": "weather/index.html",
+              "kind": "Portal",
+              "icon": "storm",
+              "blurb": "The Forecasting the Storm landing page: overview, Simon, Trudy and Vance, the deck with every slide and its speaker notes, the laptop demo, the platform, and the artifacts.",
+              "meta": "tabs · works from this folder"
+            },
+            {
+              "title": "Physics vs AI: the live demo",
+              "href": "weather/demo/index.html",
+              "kind": "Demo",
+              "icon": "map",
+              "blurb": "Every forecast GFS, ECMWF and their AI twins made for this season's hurricanes, replayed against where the storms really went: storm replay, wind fields, season scorecard, how it runs.",
+              "meta": "all data bundled"
+            },
+            {
+              "title": "Forecasting the storm: the slide show",
+              "href": "weather/presentation/slides.html",
+              "kind": "Slides",
+              "icon": "deck",
+              "blurb": "The full 48-slide deck as a slide show, with presenter notes: why forecasting changed, the season as the test, Simon, Trudy and Vance, on a laptop, the platform, and beyond NOAA.",
+              "meta": "48 slides"
+            },
+            {
+              "title": "The deck as Markdown",
+              "href": "weather/presentation/deck.md",
+              "kind": "Markdown",
+              "icon": "note",
+              "blurb": "The full talk as Markdown slides with speaker notes, the source of the slide show.",
+              "meta": ".md · Marp"
+            },
+            {
+              "title": "Recorded walkthrough",
+              "href": "weather/presentation/media/ai-weather-demo-walkthrough.mp4",
+              "kind": "Video",
+              "icon": "video",
+              "blurb": "The silent two-minute walkthrough, a backup for the live demo.",
+              "meta": ".mp4 · 8 MB · no audio"
+            },
+            {
+              "title": "Run a forecast on a laptop",
+              "href": "weather/presentation/assets/laptop-session.gif",
+              "kind": "Recording",
+              "icon": "console",
+              "blurb": "Mock terminal recording: the commands are real (RHEL, Podman, UBI 9, OpenShift Local); the output is shortened and illustrative.",
+              "meta": ".gif · 6 MB"
+            },
+            {
+              "title": "Explore the verification",
+              "href": "weather/notebooks/explore.ipynb",
+              "kind": "Notebook",
+              "icon": "chart",
+              "blurb": "Reads the demo's data file and lets you slice the verification your own way: by storm, by lead time, by model family. Needs Jupyter with pandas.",
+              "meta": ".ipynb · OpenShift AI workbench"
+            },
+            {
+              "title": "How the data is made",
+              "href": "weather/pipeline/build_season.py",
+              "kind": "Code",
+              "icon": "data",
+              "blurb": "Rebuilds the season archive: every 2026 eastern Pacific hurricane, every 00 and 12 UTC forecast from GFS, AIGFS, IFS and AIFS, verified against TCVitals. Running it needs the network and about 6 GB.",
+              "meta": "python · NOAA and ECMWF open data"
+            },
+            {
+              "title": "Deploy it on OpenShift",
+              "href": "weather/deploy/openshift/",
+              "kind": "Code",
+              "icon": "gear",
+              "blurb": "ImageStream, BuildConfig, PVC, Deployment, Service, Route, CronJob: any OpenShift 4.x cluster, no GPU, about five minutes to build and roll out.",
+              "meta": "kustomize · needs a cluster"
+            }
+          ]
+        },
+        {
+          "title": "Hosted elsewhere",
+          "lead": "These open pages on the web. Everything above them is in this folder.",
+          "tiles": [
+            {
+              "title": "The published kit",
+              "href": "https://nommsweymx.github.io/redhat-ai-tax-labs/",
+              "kind": "Site",
+              "icon": "globe",
+              "blurb": "The interactive deck, with its Labs and Demo views, is the landing page; the console, the docs, the slide show and the exports hang off it.",
+              "meta": "GitHub Pages",
+              "online": true
+            },
+            {
+              "title": "Kit repository",
+              "href": "https://github.com/nommsweyMX/redhat-ai-tax-labs",
+              "kind": "Code",
+              "icon": "code",
+              "blurb": "Presentation, hands-on labs and documentation for the tax administration event. MIT.",
+              "meta": "GitHub",
+              "online": true
+            },
+            {
+              "title": "Weather repository",
+              "href": "https://github.com/nommsweyMX/weather-ai",
+              "kind": "Code",
+              "icon": "code",
+              "blurb": "Source for the demo, the pipeline, the talk and the OpenShift manifests.",
+              "meta": "GitHub",
+              "online": true
+            },
+            {
+              "title": "Simon hour by hour",
+              "href": "https://nommsweymx.github.io/vallarta-weather/hurricane-simon/",
+              "kind": "Site",
+              "icon": "globe",
+              "blurb": "The public version of the Simon rain and wind page for Puerto Vallarta.",
+              "meta": "GitHub Pages",
+              "online": true
+            },
+            {
+              "title": "Simon over Vallarta, street map",
+              "href": "https://nommsweymx.github.io/vallarta-weather/hurricane-simon/map/",
+              "kind": "Site",
+              "icon": "globe",
+              "blurb": "GOES-18 eye fixes, NHC track and street-level threats for three buildings.",
+              "meta": "GitHub Pages",
+              "online": true
+            },
+            {
+              "title": "Shared pages on claude.ai",
+              "href": "weather/index.html#artifacts",
+              "kind": "Cards",
+              "icon": "globe",
+              "blurb": "Ten Simon, Vallarta and federal pages shared from claude.ai, listed in the briefing site's Artifacts tab; each card opens for people it has been shared with.",
+              "meta": "the tab is local, the cards are not",
+              "online": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "accounts": {
+    "nav": "Other accounts",
+    "eyebrow": "Beyond the two use cases · FinLEJ, Civilian, and the NAPS territories",
+    "title": "Every mission has a steering current and a tornado",
+    "lead": "The weather lesson travels. Every mission has a steering current, the slow, broad, well-sampled signal a predictive model can forecast, and a tornado, the small, fast, rare event that needs a detector and a person on duty. The right-hand column is always the same: a named person, with the detector's output as guidance and the record saying what the decision rested on. The same ladder, the same two kinds of model and the same rules carry across the territories under the North America Public Sector (NAPS) auspice and mission domain.",
+    "rows": [
+      {
+        "name": "Tax administration",
+        "badge": "IRS",
+        "steering": "Filing-season volumes, population-level risk scores, call demand; Lab 03 rehearses the capacity for the peak and Lab 08 scores which systems will fail under it.",
+        "tornado": "A new refund scheme this week, one taxpayer's unusual return, the incident at 14:20 on a Tuesday (Lab 07).",
+        "decides": "The examiner. The score is information, not a determination."
+      },
+      {
+        "name": "Finance",
+        "badge": "FIN",
+        "steering": "Typologies across millions of reports; cash flow and payment volumes.",
+        "tornado": "One network of accounts moving money in days, caught by a detector on the stream.",
+        "decides": "The analyst, the compliance officer: the filing is a decision someone signs."
+      },
+      {
+        "name": "Law enforcement",
+        "badge": "LE",
+        "steering": "Seasonal and geographic demand for resources, forecast by ordinary analytics.",
+        "tornado": "A tip, a threat, an incident under way. A score is not probable cause.",
+        "decides": "The officer, the commander, with the record saying what the decision rested on."
+      },
+      {
+        "name": "Courts and justice",
+        "badge": "JUS",
+        "steering": "Docket volumes, backlog, scheduling.",
+        "tornado": "The facts of one case. No model decides liberty.",
+        "decides": "The judge."
+      },
+      {
+        "name": "Civilian operations, everywhere",
+        "badge": "CIV",
+        "steering": "Capacity, load and the filing-season peak (Lab 03); which system fails next (Lab 08).",
+        "tornado": "The incident at 14:20 on a Tuesday (Lab 07); Lab 05's rulebook and Lab 08's alert event are the unprompted detectors.",
+        "decides": "The on-call engineer, with citations to check first."
+      }
+    ],
+    "notes": [
+      "Four questions to take into any room: at what scale does the thing you are predicting live, which sensor sees it at that scale and how often does it update, where is its daily score against what actually happened, and who signs, with the record saying what the signature rested on.",
+      "FinLEJ is read here as finance, law enforcement and justice, and NAPS as North America Public Sector; both are the author's readings of segment names that are not publicly documented, so confirm them and the account list with the account team. The account rows are the author's framing in the kit's terms, not sourced claims about any agency's practice.",
+      "The agency marks on this page are typographic placeholders, not official seals or logos; swap in approved marks before an external audience sees them."
+    ]
+  },
+  "run": {
+    "nav": "Run it",
+    "eyebrow": "Run it anywhere",
+    "title": "One folder, no sign-in",
+    "lead": "Every page in this folder opens from disk in Chrome. Nothing needs an account, a cluster, a GPU or a connection; the items marked 'needs internet' are the only exceptions.",
+    "steps": [
+      {
+        "title": "Windows.",
+        "text": "Double-click the launcher. It unpacks into a folder in your user profile (%USERPROFILE%\\ai-asa-bscalio.261210) and opens it in Chrome, or in the default browser when Chrome is not installed. The launcher is not code-signed, so SmartScreen may ask you to confirm: choose More info, then Run anyway.",
+        "code": "ai-asa-bscalio.261210.exe"
+      },
+      {
+        "title": "Linux and macOS.",
+        "text": "Run the script (add -x to watch it work). It unpacks to your home folder and opens Chrome, or the default browser when Chrome is not installed; when python3 is present it serves the folder at http://127.0.0.1:8765/ (or the next free port up to 8770) so that every page behaves exactly as it does on the web.",
+        "code": "sh ai-asa-bscalio.261210.sh"
+      },
+      {
+        "title": "Anywhere else.",
+        "text": "Unzip the archive and open index.html.",
+        "code": "ai-asa-bscalio.261210.zip"
+      },
+      {
+        "title": "The labs, in a terminal.",
+        "text": "Simulate mode needs only bash; LAB_MODE=live runs the commands for real against your own environment.",
+        "code": "cd kit && bash labs/lab01-rhel-ai/run.sh"
+      },
+      {
+        "title": "The season lab.",
+        "text": "The weather scenes in the kit's lab format, over the bundled season data.",
+        "code": "cd weather && bash labs/season/run.sh"
+      }
+    ],
+    "notes": [
+      "The deck shows the partner names as text until logo-redhat.svg, logo-four-inc.svg and logo-carahsoft.svg are dropped into kit/assets/ (see the kit's read me). The catalogue's 'on GitHub' links and its PDF link need the published site."
+    ]
+  },
+  "rules_heading": "The rules every page keeps",
+  "rules": [
+    "Judgement stays human: a score is information, not a determination; automation executes what was decided, it never decides.",
+    "Every federal or product claim carries the page it was read from and the date; what could not be confirmed is in a verify-before-quoting list, never on a slide.",
+    "Public and open sources only. The language model is never named by product; proprietary tools are named generically.",
+    "Every command is real and copyable. Every lab runs in simulate mode anywhere and in live mode against your own environment.",
+    "Right tool at the right time: the scale of the thing you are predicting picks the sensor, the grid and the kind of model; the person on duty stays the same."
+  ],
+  "footer": {
+    "links": [
+      {
+        "label": "Kit repository",
+        "href": "https://github.com/nommsweyMX/redhat-ai-tax-labs"
+      },
+      {
+        "label": "Weather repository",
+        "href": "https://github.com/nommsweyMX/weather-ai"
+      },
+      {
+        "label": "The published kit",
+        "href": "https://nommsweymx.github.io/redhat-ai-tax-labs/"
+      },
+      {
+        "label": "Start here (text)",
+        "href": "START-HERE.txt"
+      }
+    ],
+    "line": "The kit is MIT; the weather repository states licences for its data and fonts only (see its read me). Styled per the Red Hat brand standards for an internal briefing; not affiliated with or endorsed by Red Hat, Inc. Built by showcase/build-showcase.py in the kit repository from both repositories; every page, lab and figure is generated from a source of truth you can edit."
+  },
+  "start_here": "AI Solution Showcase (ai-asa-bscalio.261210)\n\nOpen index.html in Chrome. Everything in this folder works from disk, with no account and no connection; the items marked 'needs internet' on the landing page are the only exceptions.\n\nWhat is here\n  index.html   the landing page: the kit first, then the tax and weather use cases, the other accounts, and how to run it\n  kit/         Red Hat AI for Intelligent Tax Administration: the deck (kit/index.html), the presenter console, the documentation book (kit/docs/index.html), the catalogue, the slide show, the PowerPoint export, the eight labs (kit/labs/) and the shared lab runtime (kit/bin/lib.sh)\n  weather/     the weather talk, its companion note, the takeaways and their PDF, the season screen simulation and lab, and the Forecasting the Storm site, deck, live demo, video and pipeline\n  fonts/       Red Hat Display, Text and Mono (SIL Open Font License)\n\nRunning the labs\n  cd kit && bash labs/lab01-rhel-ai/run.sh      (simulate mode: needs only bash)\n  LAB_MODE=live bash labs/lab01-rhel-ai/run.sh  (runs the commands for real)\n  cd weather && bash labs/season/run.sh         (the season lab)\n\nServing the folder (optional, makes every page behave exactly as on the web)\n  python3 -m http.server 8765 --bind 127.0.0.1   then open http://127.0.0.1:8765/\n"
+}

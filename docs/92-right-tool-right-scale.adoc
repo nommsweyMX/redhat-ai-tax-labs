@@ -118,6 +118,7 @@ The talk, its companion note and the demo live in the `weather-ai` repository at
 * `index.html` is the talk; slide 07, "A matter of scale", and slide 17, "The other accounts", carry this chapter's argument with the two figures above.
 * `companion.html` and `docs/two-kinds-of-ai.md` are the same arc in prose, with every source read and a verify-before-quoting list; the sections are "A matter of scale" and "The other FinLEJ accounts".
 * `demo.html` is the season as a self-playing screen simulation in eleven scenes, every pane labelled real, derived, representative or scripted; `labs/season/run.sh` is the same thing in this kit's lab format, built on a copy of `bin/lib.sh`, and `tools/ask.py` is the query tool it calls.
+* `takeaways.html` is the companion note recapped as one card per section, with a print layout; `docs/two-kinds-of-ai-takeaways.pdf` is the same page as a three-page PDF. Every figure in the talk and the note opens full size with links to its SVG and PNG.
 
 === Verify before quoting
 
