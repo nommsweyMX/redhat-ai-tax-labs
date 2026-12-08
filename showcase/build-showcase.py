@@ -164,7 +164,7 @@ def stage_kit(kit: Path, vendor: Path, out: Path) -> dict:
 def stage_weather(weather: Path, vendor: Path, out: Path) -> None:
     w = out / 'weather'
     w.mkdir(parents=True, exist_ok=True)
-    for name in ('index.html', 'README.md', 'requirements.txt', 'Containerfile'):
+    for name in ('index.html', 'landing.html', 'showcase.html', 'README.md', 'requirements.txt', 'Containerfile'):
         if (weather / name).exists():
             shutil.copy2(weather / name, w / name)
     skip = ('.git', 'node_modules', '__pycache__', '.DS_Store', 'wind.png', 'demo-scorecard.png')  # the two images nothing in the bundle shows
@@ -486,6 +486,12 @@ def audit_links(root: Path) -> list[str]:
 
 def write_start_here(root: Path, cfg: dict) -> None:
     (root / 'START-HERE.txt').write_text(cfg.get('start_here', 'Open index.html in Chrome.') + '\n', encoding='utf-8')
+    # a one-double-click opener for a Windows machine that will not run the unsigned .exe
+    opener = ('@echo off\r\n'
+              'rem Opens the AI Solution Showcase landing page in Chrome, or in the default browser when Chrome is not installed.\r\n'
+              'rem Nothing is installed or changed; this only opens index.html from this folder.\r\n'
+              'start "" chrome "%~dp0index.html" 2>nul || start "" "%~dp0index.html"\r\n')
+    (root / 'Open-in-Chrome.cmd').write_bytes(opener.encode('ascii'))
 
 
 def make_tgz(root: Path, dst: Path) -> None:
@@ -525,10 +531,16 @@ def make_exe(launcher: Path, zip_path: Path, dst: Path) -> None:
 
 
 def build_launcher_exe(src: Path, dst: Path, name: str) -> bool:
+    """Cross-compile the Windows launcher: a GUI-subsystem program (no console window) that
+    unpacks its payload with zlib, so it needs libz-mingw-w64-dev beside the compiler."""
     cc = shutil.which('x86_64-w64-mingw32-gcc')
     if not cc:
         return False
-    run([cc, '-O2', '-s', '-static', f'-DNAME="{name}"', '-o', dst, src])
+    try:
+        run([cc, '-O2', '-s', '-static', '-mwindows', f'-DNAME="{name}"', '-o', dst, src, '-lz'])
+    except subprocess.CalledProcessError:
+        print('!! the launcher did not compile (is libz-mingw-w64-dev installed?); falling back to the prebuilt launcher.exe')
+        return False
     return True
 
 

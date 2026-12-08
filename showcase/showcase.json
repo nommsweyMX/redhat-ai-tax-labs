@@ -370,6 +370,22 @@
           "lead": "AI weather forecasting, the 2026 eastern Pacific hurricanes, and the platform behind it: a briefing kit for account solution architects. A runnable demo replays every forecast four global models made for the season's twelve hurricanes, side by side with where the storms really went.",
           "tiles": [
             {
+              "title": "Start here: bite by bite",
+              "href": "weather/landing.html",
+              "kind": "Landing",
+              "icon": "compass",
+              "blurb": "The storm work's own landing page: who, what, why and how, the five-bite adoption path from a laptop replay to the edge, the cost of doing nothing, and use cases for the federal civilian, law enforcement and justice, and financials pods.",
+              "meta": "weather/landing.html"
+            },
+            {
+              "title": "Solution Showcase: 15 takeaways for ASAs",
+              "href": "weather/showcase.html",
+              "kind": "Takeaways",
+              "icon": "cards",
+              "blurb": "Fifteen points in three groups, the evidence, the platform and the motion, each with the proof behind it and a line to use with a customer.",
+              "meta": "weather/showcase.html"
+            },
+            {
               "title": "The briefing site",
               "href": "weather/index.html",
               "kind": "Portal",
@@ -562,7 +578,7 @@
     "steps": [
       {
         "title": "Windows.",
-        "text": "Double-click the launcher. It unpacks into a folder in your user profile (%USERPROFILE%\\ai-asa-bscalio.261210) and opens it in Chrome, or in the default browser when Chrome is not installed. The launcher is not code-signed, so SmartScreen may ask you to confirm: choose More info, then Run anyway.",
+        "text": "Double-click the launcher. It unpacks into a folder in your user profile (%USERPROFILE%\\ai-asa-bscalio.261210) and opens it in Chrome, or in the default browser when Chrome is not installed. It has no window of its own; if anything goes wrong it says so in a message box and writes %USERPROFILE%\\ai-asa-bscalio.261210.log. The launcher is not code-signed, so SmartScreen may ask you to confirm: choose More info, then Run anyway. Where unsigned programs are blocked outright, unzip the archive instead and double-click Open-in-Chrome.cmd in the folder.",
         "code": "ai-asa-bscalio.261210.exe"
       },
       {
@@ -572,7 +588,7 @@
       },
       {
         "title": "Anywhere else.",
-        "text": "Unzip the archive and open index.html.",
+        "text": "Unzip the archive and open index.html; on Windows, Open-in-Chrome.cmd in the folder does that with one double-click.",
         "code": "ai-asa-bscalio.261210.zip"
       },
       {
@@ -619,5 +635,5 @@
     ],
     "line": "The kit is MIT; the weather repository states licences for its data and fonts only (see its read me). Styled per the Red Hat brand standards for an internal briefing; not affiliated with or endorsed by Red Hat, Inc. Built by showcase/build-showcase.py in the kit repository from both repositories; every page, lab and figure is generated from a source of truth you can edit."
   },
-  "start_here": "AI Solution Showcase (ai-asa-bscalio.261210)\n\nOpen index.html in Chrome. Everything in this folder works from disk, with no account and no connection; the items marked 'needs internet' on the landing page are the only exceptions.\n\nWhat is here\n  index.html   the landing page: the kit first, then the tax and weather use cases, the other accounts, and how to run it\n  kit/         Red Hat AI for Intelligent Tax Administration: the deck (kit/index.html), the presenter console, the documentation book (kit/docs/index.html), the catalogue, the slide show, the PowerPoint export, the eight labs (kit/labs/) and the shared lab runtime (kit/bin/lib.sh)\n  weather/     the weather talk, its companion note, the takeaways and their PDF, the season screen simulation and lab, and the Forecasting the Storm site, deck, live demo, video and pipeline\n  fonts/       Red Hat Display, Text and Mono (SIL Open Font License)\n\nRunning the labs\n  cd kit && bash labs/lab01-rhel-ai/run.sh      (simulate mode: needs only bash)\n  LAB_MODE=live bash labs/lab01-rhel-ai/run.sh  (runs the commands for real)\n  cd weather && bash labs/season/run.sh         (the season lab)\n\nServing the folder (optional, makes every page behave exactly as on the web)\n  python3 -m http.server 8765 --bind 127.0.0.1   then open http://127.0.0.1:8765/\n"
+  "start_here": "AI Solution Showcase (ai-asa-bscalio.261210)\n\nOpen index.html in Chrome (on Windows, Open-in-Chrome.cmd does it with one double-click). Everything in this folder works from disk, with no account and no connection; the items marked 'needs internet' on the landing page are the only exceptions.\n\nWhat is here\n  index.html   the landing page: the kit first, then the tax and weather use cases, the other accounts, and how to run it\n  kit/         Red Hat AI for Intelligent Tax Administration: the deck (kit/index.html), the presenter console, the documentation book (kit/docs/index.html), the catalogue, the slide show, the PowerPoint export, the eight labs (kit/labs/) and the shared lab runtime (kit/bin/lib.sh)\n  weather/     the weather talk, its companion note, the takeaways and their PDF, the season screen simulation and lab, and the Forecasting the Storm site, deck, live demo, video and pipeline\n  fonts/       Red Hat Display, Text and Mono (SIL Open Font License)\n\nRunning the labs\n  cd kit && bash labs/lab01-rhel-ai/run.sh      (simulate mode: needs only bash)\n  LAB_MODE=live bash labs/lab01-rhel-ai/run.sh  (runs the commands for real)\n  cd weather && bash labs/season/run.sh         (the season lab)\n\nServing the folder (optional, makes every page behave exactly as on the web)\n  python3 -m http.server 8765 --bind 127.0.0.1   then open http://127.0.0.1:8765/\n"
 }
