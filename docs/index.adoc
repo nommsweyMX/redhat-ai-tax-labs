@@ -222,3 +222,5 @@ include::96-how-it-was-built-essay.adoc[]
 
 // Level-2 headings of its own, so it sits outside the offset block.
 include::91-adapting-the-kit.adoc[]
+
+include::92-right-tool-right-scale.adoc[]

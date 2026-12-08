@@ -1,0 +1,161 @@
+[#right-tool-right-scale]
+== Right tool, right scale: what a hurricane season teaches the tax cases and the other FinLEJ accounts
+
+This chapter takes the kit's third rule, right tool at the right time, into the one domain where an AI system is scored against reality every day. It comes from the companion weather talk in the `weather-ai` repository, which replays every forecast four global models made for the twelve eastern Pacific hurricanes of 2026 and scores each one against where the storm went. The season gives the rule a number: the learned models won on where the storm went and lost on how strong it got, and the reason is scale. The same two scales run through every lab in this kit and through the other accounts in the segment, so the chapter ends with a table you can take into those rooms. Every federal claim below was read on the page cited on 8 December 2026 unless another date is given; the season numbers come from the weather repository's own pipeline and can be regenerated; everything that could not be confirmed is in the verify list at the end.
+
+=== The season in two numbers
+
+.Mean 72-hour track error on 145 homogeneous cases, and 48-hour peak-wind bias on all cases (n = 175 to 195), from `demo/data/season.js` in the weather repository, generated 4 December 2026
+image::weather/hurricanes.png[Two bar charts, track error and intensity bias by model, pdfwidth=100%]
+
+Each learned model is paired with the physics model that shares its starting analysis: NOAA's AIGFS with GFS, ECMWF's AIFS with IFS. ECMWF says so of its pair, "The AIFS uses the same initial conditions for its forecasts as the IFS", and the National Hurricane Center of the US models, which "also begin with the initial conditions, but instead of solving the equations of the atmosphere, the model uses the relationships it has learned from history to predict the future." Inside a pair only the forecast engine differs, which is exactly the question an agency asks when it puts a learned model beside the system it already runs.
+
+* *Where the storm goes.* Mean 72-hour track error on the same 145 cases was 89 km for AIFS, 114 km for IFS, 121 km for AIGFS and 143 km for GFS. Each learned model beat its physics sibling at every lead time from 12 hours on.
+* *How strong it gets.* At 48 hours the learned models forecast peak winds 41 and 30 kt too weak, against about 20 kt for the physics pair and 5 kt for HAFS-A, NOAA's hurricane model with a moving nest of about 2 km (1.8 km for the HAFS-A configuration since July 2024).
+* *One storm.* For Hurricane Simon, from the forecast made at 00Z on 9 October, AIFS was 34 km from the later fix at 72 hours while IFS was 119 km and GFS 206 km off. The same AIFS forecast gave Simon a 42 kt peak for a storm that reached 134 kt.
+
+Two caveats travel with the numbers: the observed track is the operational TCVitals, not the final best track, and the tracker is simpler than the operational ones, so absolute errors run a little high while the comparison between models stays fair. None of it is an official forecast.
+
+=== Why: the scale of the thing you are predicting
+
+.A horizontal scale from 100 metres to 10,000 kilometres with three bands, the grid spacings of the tools that resolve each, and what the season showed for each band
+image::weather/wxscales.png[Scale bands and the tools that resolve them, pdfwidth=100%]
+
+A grid resolves only what is many times wider than its spacing. That sentence explains both results.
+
+*Track rides the steering flow.* Where a hurricane goes is set by the air it is embedded in. A May 2026 preprint on steering tropical cyclones inside an AI weather model opens with the textbook statement: "Tropical cyclone (TC) trajectories are governed by large-scale steering flows and exhibit sensitive dependence on atmospheric initial conditions." A physics-based downscaling model from 2023 spells out the classical approximation: the storm "follows a weighted-average of the large-scale winds, plus a poleward and westward beta-drift correction", and "as a tropical cyclone's circulation deepens, it is steered by winds further up in the atmosphere." The ridge and trough that carry a storm are thousands of kilometres across. A global grid of 0.25 degrees (ECMWF gives the operational AIFS "a grid spacing of currently 28 km", and its native N320 grid as "approximately 31 km") sees them many times over, and a model trained on four decades of such grids learns them well. ECMWF's own verification says so. The AIFS paper: "AIFS exhibits substantially lower tropical cyclone (TC) position forecast errors than IFS". The Spring 2026 newsletter, for the operational year: "Tropical cyclone (TC) position errors are reduced substantially in the AIFS compared to the IFS, whereas TC intensity errors are generally larger due to a weak-intensity bias."
+
+*Intensity lives in the eyewall.* How strong a storm gets is set somewhere else. The HAFS team's 2024 paper on the storm-following nest: "The inner core of a TC contains dynamically important features such as the eye and eyewall with sharp gradients over scales of a few kilometers", and simulating them takes a resolution of "2 km or finer". NOAA's answer was a physics model that moves a grid of about 2 km with the storm. HAFS version 1 went into operations on 27 June 2023 with a "Single convection-allowing, high-resolution (~2 km) storm-following nest" (Service Change Notice 23-60), and NOAA's launch release says the nest lets the model "zoom in with a resolution of 1.2 miles on areas of a hurricane that are key to improving wind intensity and rain forecasts." The EMC implementation record shows the HAFS-A nest refined to 1.8 km on 16 July 2024 ("5.4-1.8 km, instead of 6-2 km").
+
+*The learned models are smooth.* A learned model on a quarter-degree grid cannot resolve gradients a few kilometres across, and its training adds blur. ECMWF's 2026 blog says the AIFS grid "is too coarse to fully resolve the inner core of a TC, and the deterministic training methods further prevent AIFS from skilful TC intensity predictions"; the AIFS paper says the weak storms "might be explained by the on average too low intensity of TCs in ERA5 and IFS analyses, as well as the tendency of AIFS to smooth forecast fields during the forecast", and that the mean squared error objective "leads to more smoothing at longer lead times". The answer is not to give up on the learned model but to correct it where it is weak: in August 2026 ECMWF and the University of Cambridge reported a prototype correction that, "On the 2025 test data", "reduced the AIFS intensity error by roughly a factor of three", taking a global wind-speed bias of "almost –29 knots" to "about –2 knots". ECMWF says the next step is a real-time system; the correction is not yet operational.
+
+So the answer is not a choice between the two kinds of model. It is the learned model for the track, a physics nest or a corrected model for intensity, and a person reading both before anything is issued. The National Hurricane Center describes the same arrangement: it integrated the AI systems "as guidance when preparing operational forecasts, alongside all of the other critical tools in our toolbox", and to the question of whether AI will replace the forecaster its answer is "a resounding 'no'", because "we need trusted experts in the loop to observe, synthesize, and make sense of the vast amounts of information."
+
+=== The tornado: when the tool changes in kind
+
+The question that prompted this chapter was whether the same learned models would work on tornadoes and other mesoscale events. They would not, and NOAA's tools at that scale are different in kind. The Storm Prediction Center's FAQ: tornadoes "tend to be a few hundred yards in diameter, last for minutes", most "last less than 10 minutes", and "Small features, like individual thunderstorms and tornadoes, happen on a scale way too small for nationwide computer models to resolve. This is why humans are, and will remain, important in forecasting."
+
+Those tools are different in kind, not just finer.
+
+* *Radar.* NOAA's JetStream page on dual-polarisation radar: it "more clearly detects airborne tornado debris (the debris ball), allowing forecasters to confirm when a tornado is on the ground and causing damage so they can more confidently warn communities in its path."
+* *Convection-allowing models at 3 km.* The operational HRRR "is run with a horizontal resolution of 3 km" and "was developed to serve users needing frequently-updated high-resolution short-range weather forecasts, especially those in the US severe weather forecasting community." NSSL's experimental Warn-on-Forecast System is "an ensemble analysis and prediction system running over 900 km x 900 km relocatable forecast domains at 3-km grid spacing", with guidance "at 5-minute intervals for up to 6 hours", demonstrated since 2017 and still working towards operations.
+* *Machine learning, but a different machine learning.* NOAA/CIMSS ProbSevere is "a set of four machine-learning models that predict the probabilities of severe hail (≥ 1″ diameter), severe wind gusts (≥ 50 kt), tornadoes, and any of those hazards in any identified convective storm in the contiguous United States". The models are gradient-boosted decision trees over storm objects tracked in radar and satellite imagery, fed by radar, satellite, lightning and short-range model fields, issuing every two minutes. ProbSevere "has been widely used by NOAA's National Weather Service (NWS) since 2016"; version 3 "became operational at NOAA in August 2025". Its builders describe it as "probabilistic guidance to forecasters" and say machine learning tools in general are a "force multiplier" that aids "trained human forecasters in tasks they already perform but much faster and often more accurately and objectively."
+* *The warning stays with a person.* Under NWS Instruction 10-511, "WFO forecasters issue TORs" and "should issue TORs when there is radar indication and/or reliable reports of a tornado or developing tornado." The highest tier of warning "should never be a single forecaster's choice, but rather a team decision with input from all relevant office staff."
+
+Three things in that list matter for the labs. ProbSevere is machine learning, but not a global grid: trees over objects, fed by sensors that update in minutes, trained against outcomes, issued as a probability. It is guidance to a person who has the authority and the training to act. And the person's decision rule is written down in a directive, with the evidence it may rest on named.
+
+=== The same two scales in this kit's labs
+
+The weather vocabulary maps onto the ladder this guide already uses. Observations are the data rung: returns, logs, telemetry, the atmosphere now. The forecast model is the information rung: a score about one case, one system, one place. ProbSevere and Lab 07's retrieval both live where information becomes knowledge: each turns raw signals into something a person can act on, with the evidence attached; ProbSevere watches the stream unprompted, Lab 07 answers when asked. The forecaster is the judgement rung, and the kit's rule stands: automation executes what was decided, it never decides.
+
+Every lab has a steering current, the slow, broad, well-sampled signal a predictive model can forecast, and a tornado, the small, fast, rare event that needs a detector and a person on duty.
+
+.The steering current and the tornado in each lab
+[cols="1,2,2,2", options="header"]
+|===
+| Lab | The steering current | The tornado | Who decides
+
+| <<lab-03>>
+| The April peak itself: the tuned language model served as a per-case classifier through a load rehearsal sized for it
+| A single return that looks like nothing the model was trained on
+| The examiner. The score is information, not a determination
+
+| <<lab-04>>
+| The published guidance: slow, broad, authoritative, the institution's climate
+| The one question the corpus cannot answer, which must end in a refusal, not a guess
+| The person who reads the citation before acting on the answer
+
+| <<lab-05>>
+| The health check that keeps testing the model through the season
+| Saturation at the peak, remediated in about a minute with an audit trail
+| The person who wrote and approved the rulebook; automation executes that judgement
+
+| <<lab-07>>
+| Ninety days of logs, 312 postmortems and 1,240 change records: the operations climate
+| The incident at 14:20 on a Tuesday: four error lines and a tripled p99, which no seasonal model could see
+| The on-call engineer, with the change record and the runbook cited, to check before acting
+
+| <<lab-08>>
+| The outage-risk scorer: a tabular model over 180 days of estate features, with its AUC published
+| The system that will fall over next, this week
+| The named reviewer who merges the pull request; Event-Driven Ansible runs what was merged
+|===
+
+Read the Lab 07 row against ProbSevere, with one difference kept in view. ProbSevere watches the stream unprompted, every two minutes, for every identified storm; Lab 07 answers when the on-call engineer asks. Both answer in seconds, both hand a person a probability or a citation rather than an action, and both are judged by whether the person was right to trust them. The kit's own unprompted detectors are Lab 05's rulebook on the alert stream and Lab 08's OutageRiskHigh event, each behind a human gate. The lab's figures (eleven seconds, change record CR-9012, incident INC-2209) are simulated output, representative of a working environment, not measurements. The discipline the weather adds is the score: ProbSevere's builders publish its verification, and an agency's detector should carry a hit rate and a false-alarm rate the person on duty can see.
+
+=== The other FinLEJ accounts
+
+.For each account, the large slow well-sampled signal a predictive model forecasts, the small fast rare event that needs a detector and a person, and who decides
+image::weather/wxaccounts.png[Accounts against the steering current, the tornado and who decides, pdfwidth=100%]
+
+Read FinLEJ as finance, law enforcement and justice. That is the author's reading; the segment name is not publicly documented, so confirm the expansion and the account list with the account team before taking the table into a room.
+
+*Tax administration.* The steering current is filing-season volume, notice response rates, population-level risk scores and call demand; Lab 03 rehearses the capacity for that peak and Lab 08 scores which systems will fail under it. The tornado is a new refund scheme this week, one taxpayer's unusual return, or the 14:20 incident. The examiner decides, and the score is information, not a determination.
+
+*Finance.* Typologies across millions of reports and the seasonal flow of payments are forecastable. One network of accounts moving money in days is the tornado: caught by a detector on the transaction stream, confirmed by an analyst or compliance officer who files, or does not. The detector's output is guidance; the filing is a decision someone signs.
+
+*Law enforcement.* Demand for resources by season and place is a steering current, and forecasting it is ordinary analytics. A tip, a threat or an incident under way is a tornado, and a score is not probable cause. The officer and the commander decide, and the record says what the decision rested on.
+
+*Courts and justice.* Docket volumes, backlog and scheduling can be forecast. The facts of one case cannot, and no model decides liberty. The judge decides.
+
+*Operations, everywhere.* Capacity, load and the filing-season peak are steering currents (Lab 03); which system fails next is Lab 08's score. The incident at 14:20 on a Tuesday is the tornado (Lab 07). The on-call engineer decides, with citations to check first.
+
+In every row the right-hand column is the same: a named person, with the detector's output as guidance and the record saying what the decision rested on. The four questions to ask of any account's AI follow from the table.
+
+. At what scale does the thing you are predicting live? Days and millions of records, or minutes and one case?
+. Which sensor sees it at that scale, and how often does it update?
+. Where is its daily score against what actually happened?
+. Who signs, and what does the record say the signature rested on?
+
+=== What the platform must do
+
+Both kinds of model run on one cluster, as the talk's platform slide shows: the forecast-scale model on KServe with its own endpoint, the language model behind the Models-as-a-Service gateway with identity, quotas and showback, and the detector's alerts flowing to the person on duty rather than to an automated action. NOAA wrote the requirement down for its own AI use in NAO 216-128, effective 16 April 2026: a risk management framework for high-risk use cases "safeguarding the operational integrity, safety, security and data provenance of these systems and their training data", and, for every office and program using AI, "mechanisms for continuous monitoring and auditing to assess performance and accuracy", under "the ethical principles of transparency, fairness, accountability, trustworthiness and the protection of privacy and civil liberties". The kit's labs already carry those functions: the registry, signing and fairness checks in <<lab-06>>, the audit trail in <<lab-05>>, the review step in <<lab-08>>. What the weather adds is the habit of the published score, for the steering-current model and for the detector alike.
+
+=== Where to see it
+
+The talk, its companion note and the demo live in the `weather-ai` repository at https://github.com/nommsweyMX/weather-ai, under `presentation/two-kinds-of-ai/`.
+
+* `index.html` is the talk; slide 07, "A matter of scale", and slide 17, "The other accounts", carry this chapter's argument with the two figures above.
+* `companion.html` and `docs/two-kinds-of-ai.md` are the same arc in prose, with every source read and a verify-before-quoting list; the sections are "A matter of scale" and "The other FinLEJ accounts".
+* `demo.html` is the season as a self-playing screen simulation in eleven scenes, every pane labelled real, derived, representative or scripted; `labs/season/run.sh` is the same thing in this kit's lab format, built on a copy of `bin/lib.sh`, and `tools/ask.py` is the query tool it calls.
+
+=== Verify before quoting
+
+* The scale bands on the figure (steering flow thousands of kilometres, inner core tens of kilometres, tornado hundreds of metres) are the author's framing of standard meteorology; only the quoted sizes are sourced.
+* The steering-flow quotes come from arXiv preprints (2605.29248, 2302.09455). The NOAA AOML Hurricane Research Division FAQ (G5), the usual NOAA reference for this point, returned HTTP 403 to automated fetches on 8 December 2026 and was not read, so its wording is unverified.
+* "25 km" in the weather talk is a rounding of the AI models' 0.25 degree grids: the AIGFS service change notice says "0.25 degree lat-lon grid", ECMWF's 25 February 2025 operational announcement gives AIFS "a grid spacing of currently 28 km", and its 2024 AIFS paper puts the native N320 grid at "approximately 31 km". Say "a quarter-degree grid" when the figure matters.
+* HAFS nest spacing: about 2 km is the June 2023 HAFSv1 figure (Service Change Notice 23-60 writes "~2 km"); the EMC implementation page records the HAFS-A nest at 1.8 km since 16 July 2024 (HAFSv2), so the 2026 HAFS-A forecasts scored above come from a 1.8 km nest.
+* The factor-of-three intensity correction is a prototype post-processing step tested on 2025 storms, developed by ECMWF with the University of Cambridge; ECMWF's page says the next step is a real-time system. Do not present it as operational.
+* The pairing of AIGFS with GFS by shared starting analysis is the weather talk's framing. ECMWF states that AIFS and IFS share initial conditions; the National Hurricane Center page says the AI models "also begin with the initial conditions"; no page read for this chapter names the analysis AIGFS starts from.
+* Tornado-warning lead-time statistics (an average in minutes, a year) were not fetched. The detection-based warning paradigm is sourced; no figure is.
+* ProbSevere's two-minute cadence is the product's output frequency (the version 3 file description: "Frequency: 2 minutes"); its inputs update at their own rates, hourly for the HRRR fields. Its published verification was not read; do not quote a skill number for it.
+* The Warn-on-Forecast page carries no visible date; its timeline runs to September 2026 and describes the system as experimental. The SPC tornado FAQ header reads last modified 1 August 2026.
+* FinLEJ is read as finance, law enforcement and justice; the segment name is not publicly documented. The account rows are the author's framing in the kit's terms, not sourced claims about any agency's practice.
+* The 14:20 incident, change record CR-9012, incident INC-2209, the eleven seconds, and Lab 08's 180-day training window and AUC 0.93 are the kit's simulated lab output: representative figures, not measurements.
+* The season numbers are from the weather repository's pipeline against operational TCVitals with a simplified tracker; they are not official verification statistics.
+
+=== Sources read
+
+All fetched on 8 December 2026 unless noted.
+
+* https://arxiv.org/abs/2605.29248 (Steering Tropical Cyclones Using Small Perturbations in an AI Weather Model, v2 of 10 June 2026)
+* https://arxiv.org/abs/2302.09455 (An Open-Source, Physics-Based, Tropical Cyclone Downscaling Model with Intensity-Dependent Steering, v2 of 16 June 2023)
+* https://arxiv.org/abs/2406.01465 (AIFS: ECMWF's data-driven forecasting system, v2 of 7 August 2024)
+* https://www.ecmwf.int/en/about/media-centre/news/2025/ecmwfs-ai-forecasts-become-operational (ECMWF news, 25 February 2025; fetched 7 December 2026)
+* https://www.ecmwf.int/en/newsletter/187/news/forecast-performance-2025 (ECMWF Newsletter 187, Spring 2026)
+* https://www.ecmwf.int/en/about/media-centre/aifs-blog/2026/ai-tropical-cyclone-forecasts (ECMWF AIFS blog, 3 August 2026)
+* https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2024.1419233/full (HAFS storm-following nest, published 9 October 2024)
+* https://www.emc.ncep.noaa.gov/hurricane/HFSA/about.php?branch=impl (EMC HAFS operational implementation record; newest entry 13 October 2026)
+* https://www.weather.gov/media/notification/pdf_2023_24/scn23-60_ncep_hurricane_models.pdf (Service Change Notice 23-60, 25 May 2023)
+* https://www.noaa.gov/news-release/noaa-launches-new-hurricane-forecast-model-as-atlantic-season-starts-strong (13 July 2023)
+* https://www.weather.gov/media/notification/pdf_2025/scn25-89_AIGFS_AIGEFS_and_HGEFS.pdf (Service Change Notice 25-89, 9 December 2025)
+* https://www.weather.gov/news/261102-AI-Hurricane-Forecasting (NHC question-and-answer page; metadata date 24 June 2026)
+* https://www.spc.noaa.gov/faq/tornado/ (last modified 1 August 2026)
+* https://www.noaa.gov/jetstream/doppler/how-radar-works (last updated 27 September 2023)
+* https://www.emc.ncep.noaa.gov/emc/pages/numerical_forecast_systems/hrrr.php
+* https://vlab.noaa.gov/web/osti-modeling/warn-on-forecast-system
+* https://cimss.ssec.wisc.edu/probsevere/ps/
+* https://repository.library.noaa.gov/view/noaa/67694 (ProbSevere version 3, Weather and Forecasting, December 2024)
+* https://cimss.ssec.wisc.edu/probsevere/wp-content/uploads/sites/29/2025/11/ProbSevere_v3_FileDescription.docx.pdf
+* https://www.weather.gov/media/directives/010_pdfs/pd01005011curr.pdf (NWS Instruction 10-511, 26 January 2023)
+* https://www.noaa.gov/nao-216-128-artificial-intelligence-in-noaa (NAO 216-128, effective 16 April 2026)

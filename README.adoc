@@ -57,6 +57,10 @@ the kit, all generated from JSON by `bin/build-brief.py`:
   own use case: the extension points, eight verified recipes with agent
   prompts and checks, a 23-row use-case catalogue, and the one-page lab
   brief. The checks it names ship in `bin/check-*`.
+* `/docs/#right-tool-right-scale`: what a hurricane season teaches the tax
+  cases and the other FinLEJ accounts: why learned models win on where and
+  lose on how strong, why a tornado needs radar, a 3 km model and a forecaster,
+  and the same two scales in every lab, with the companion weather talk linked.
 
 Every federal and product claim on those pages is limited to what was read
 on a primary page on the date shown, and each page carries a
